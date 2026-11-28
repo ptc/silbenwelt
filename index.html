@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Silbenwelt</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; min-height: 100vh; font-family: system-ui, sans-serif;
+    background: linear-gradient(to bottom, #bae6fd, #c7d2fe);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px; user-select: none;
+  }
+  #bild { font-size: 84px; cursor: pointer; animation: float 2.5s ease-in-out infinite; transition: transform .1s; }
+  #bild:active { transform: scale(.95); }
+  #slots { display: flex; gap: 12px; margin-bottom: 32px; flex-wrap: wrap; justify-content: center; }
+  .slot {
+    width: 96px; height: 80px; border-radius: 16px; display: flex; align-items: center;
+    justify-content: center; font-size: 30px; font-weight: 700; border: 4px solid #fff;
+    background: rgba(255,255,255,.6); color: #94a3b8; cursor: pointer;
+  }
+  .slot.gelöst { background: #34d399; color: #fff; border-color: #10b981; }
+  #kacheln { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; max-width: 460px; }
+  .kachel {
+    font-size: 30px; font-weight: 700; color: #fff; background: #fbbf24;
+    border: none; border-bottom: 8px solid #d97706; border-radius: 16px;
+    padding: 16px 24px; cursor: pointer; box-shadow: 0 8px 16px rgba(0,0,0,.12);
+    transition: all .1s;
+  }
+  .kachel:active { border-bottom-width: 4px; transform: translateY(4px); }
+  .kachel.benutzt { background: #e2e8f0; color: #cbd5e1; border-bottom-color: #cbd5e1; cursor: default; }
+  .kachel.falsch { animation: shake .3s ease-in-out; }
+  #erfolg { text-align: center; animation: pop .4s ease-out; }
+  #erfolg .wort { font-size: 48px; font-weight: 800; color: #059669; margin: 0 0 8px; }
+  #erfolg .lob { font-size: 18px; color: #475569; }
+  #modusBtn, #levelInfo {
+    position: absolute; top: 16px; font-weight: 600; color: #64748b;
+  }
+  #modusBtn {
+    left: 24px; border: none; background: rgba(255,255,255,.7); padding: 8px 16px;
+    border-radius: 999px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.1);
+  }
+  #levelInfo { right: 24px; }
+  .versteckt { display: none; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  @keyframes pop { 0%{transform:scale(.5);opacity:0} 100%{transform:scale(1);opacity:1} }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+</style>
+</head>
+<body>
+  <button id="modusBtn"></button>
+  <div id="levelInfo"></div>
+  <div id="bild"></div>
+  <div id="slots"></div>
+  <div id="kacheln"></div>
+  <div id="erfolg" class="versteckt"></div>
+
+<script>
+"use strict";
+
+// Wortliste: lauttreue Wörter mit Bild (Emoji) und korrekten Silben.
+const WOERTER = [
+  { emoji:"🍌", word:"Banane", syl:["Ba","na","ne"] },
+  { emoji:"🍅", word:"Tomate", syl:["To","ma","te"] },
+  { emoji:"🐘", word:"Elefant", syl:["E","le","fant"] },
+  { emoji:"🍍", word:"Ananas", syl:["A","na","nas"] },
+  { emoji:"🐪", word:"Kamel", syl:["Ka","mel"] },
+  { emoji:"🛴", word:"Roller", syl:["Rol","ler"] },
+  { emoji:"🛶", word:"Kanu", syl:["Ka","nu"] },
+  { emoji:"🦔", word:"Igel", syl:["I","gel"] },
+  { emoji:"🍎", word:"Apfel", syl:["Ap","fel"] },
+  { emoji:"🐴", word:"Pony", syl:["Po","ny"] },
+  { emoji:"🐢", word:"Schildkröte", syl:["Schild","krö","te"] },
+  { emoji:"🦒", word:"Giraffe", syl:["Gi","raf","fe"] },
+  { emoji:"🐧", word:"Pinguin", syl:["Pin","guin"] },
+  { emoji:"🐝", word:"Biene", syl:["Bie","ne"] },
+  { emoji:"🌻", word:"Blume", syl:["Blu","me"] },
+  { emoji:"🥕", word:"Karotte", syl:["Ka","rot","te"] },
+  { emoji:"🚀", word:"Rakete", syl:["Ra","ke","te"] },
+  { emoji:"🦖", word:"Dino", syl:["Di","no"] },
+  { emoji:"🚲", word:"Fahrrad", syl:["Fahr","rad"] },
+  { emoji:"🐸", word:"Frosch", syl:["Frosch"] },
+  { emoji:"🧸", word:"Teddy", syl:["Ted","dy"] },
+  { emoji:"🍕", word:"Pizza", syl:["Piz","za"] },
+  { emoji:"🦋", word:"Schmetterling", syl:["Schmet","ter","ling"] },
+  { emoji:"⚓", word:"Anker", syl:["An","ker"] },
+  { emoji:"🦁", word:"Löwe", syl:["Lö","we"] },
+  { emoji:"🐨", word:"Koala", syl:["Ko","a","la"] },
+  { emoji:"🎈", word:"Luftballon", syl:["Luft","bal","lon"] },
+  { emoji:"🧦", word:"Socke", syl:["So","cke"] },
+  { emoji:"🚂", word:"Lokomotive", syl:["Lo","ko","mo","ti","ve"] },
+  { emoji:"🦕", word:"Krokodil", syl:["Kro","ko","dil"] },
+  { emoji:"🦓", word:"Zebra", syl:["Ze","bra"] },
+  { emoji:"🦉", word:"Eule", syl:["Eu","le"] },
+  { emoji:"🐙", word:"Oktopus", syl:["Ok","to","pus"] },
+  { emoji:"🦈", word:"Hai", syl:["Hai"] },
+  { emoji:"🐭", word:"Maus", syl:["Maus"] },
+  { emoji:"🐰", word:"Hase", syl:["Ha","se"] },
+  { emoji:"🐮", word:"Kuh", syl:["Kuh"] },
+  { emoji:"🐷", word:"Schwein", syl:["Schwein"] },
+  { emoji:"🐔", word:"Huhn", syl:["Huhn"] },
+  { emoji:"🦜", word:"Papagei", syl:["Pa","pa","gei"] },
+  { emoji:"🐟", word:"Fisch", syl:["Fisch"] },
+  { emoji:"🐌", word:"Schnecke", syl:["Schne","cke"] },
+  { emoji:"🐹", word:"Hamster", syl:["Ham","ster"] },
+  { emoji:"🐺", word:"Wolf", syl:["Wolf"] },
+  { emoji:"🦙", word:"Lama", syl:["La","ma"] },
+  { emoji:"🍏", word:"Birne", syl:["Bir","ne"] },
+  { emoji:"🍒", word:"Kirsche", syl:["Kir","sche"] },
+  { emoji:"🍓", word:"Erdbeere", syl:["Erd","bee","re"] },
+  { emoji:"🍇", word:"Traube", syl:["Trau","be"] },
+  { emoji:"🍋", word:"Zitrone", syl:["Zi","tro","ne"] },
+  { emoji:"🍉", word:"Melone", syl:["Me","lo","ne"] },
+  { emoji:"🥐", word:"Brötchen", syl:["Bröt","chen"] },
+  { emoji:"🥨", word:"Brezel", syl:["Bre","zel"] },
+  { emoji:"🍩", word:"Donut", syl:["Do","nut"] },
+  { emoji:"🍦", word:"Eis", syl:["Eis"] },
+  { emoji:"🧁", word:"Kuchen", syl:["Ku","chen"] },
+  { emoji:"🍝", word:"Nudeln", syl:["Nu","deln"] },
+  { emoji:"🥦", word:"Brokkoli", syl:["Brok","ko","li"] },
+  { emoji:"🌽", word:"Mais", syl:["Mais"] },
+  { emoji:"🚗", word:"Auto", syl:["Au","to"] },
+  { emoji:"✈️", word:"Flugzeug", syl:["Flug","zeug"] },
+  { emoji:"🚁", word:"Hubschrauber", syl:["Hub","schrau","ber"] },
+  { emoji:"⛵", word:"Segelboot", syl:["Se","gel","boot"] },
+  { emoji:"🚂", word:"Zug", syl:["Zug"] },
+  { emoji:"🛸", word:"Ufo", syl:["U","fo"] },
+  { emoji:"🚦", word:"Ampel", syl:["Am","pel"] },
+  { emoji:"⛽", word:"Tankstelle", syl:["Tank","stel","le"] },
+  { emoji:"🎡", word:"Karussell", syl:["Ka","rus","sell"] },
+  { emoji:"🏝️", word:"Insel", syl:["In","sel"] },
+  { emoji:"🌋", word:"Vulkan", syl:["Vul","kan"] },
+  { emoji:"🌙", word:"Mond", syl:["Mond"] },
+  { emoji:"⭐", word:"Stern", syl:["Stern"] },
+  { emoji:"☁️", word:"Wolke", syl:["Wol","ke"] },
+  { emoji:"☂️", word:"Regenschirm", syl:["Re","gen","schirm"] },
+  { emoji:"🌈", word:"Regenbogen", syl:["Re","gen","bo","gen"] },
+  { emoji:"🌵", word:"Kaktus", syl:["Kak","tus"] },
+  { emoji:"🍄", word:"Pilz", syl:["Pilz"] },
+  { emoji:"🌳", word:"Baum", syl:["Baum"] },
+  { emoji:"🌰", word:"Kastanie", syl:["Kas","ta","nie"] },
+  { emoji:"⚽", word:"Fußball", syl:["Fuß","ball"] },
+  { emoji:"🥅", word:"Tor", syl:["Tor"] },
+  { emoji:"🧩", word:"Puzzle", syl:["Puz","zle"] },
+  { emoji:"🎮", word:"Controller", syl:["Con","trol","ler"] },
+  { emoji:"🥁", word:"Trommel", syl:["Trom","mel"] },
+  { emoji:"🎺", word:"Trompete", syl:["Trom","pe","te"] },
+  { emoji:"🧢", word:"Kappe", syl:["Kap","pe"] },
+  { emoji:"👟", word:"Turnschuhe", syl:["Turn","schu","he"] },
+  { emoji:"🪥", word:"Zahnbürste", syl:["Zahn","bür","ste"] },
+  { emoji:"🛁", word:"Badewanne", syl:["Ba","de","wan","ne"] },
+  { emoji:"🛏️", word:"Bett", syl:["Bett"] },
+  { emoji:"🚪", word:"Tür", syl:["Tür"] },
+  { emoji:"🔑", word:"Schlüssel", syl:["Schlüs","sel"] },
+  { emoji:"💡", word:"Lampe", syl:["Lam","pe"] },
+  { emoji:"📖", word:"Buch", syl:["Buch"] },
+  { emoji:"✏️", word:"Stift", syl:["Stift"] },
+  { emoji:"🎒", word:"Rucksack", syl:["Ruck","sack"] },
+  { emoji:"🎁", word:"Geschenk", syl:["Ge","schenk"] },
+  { emoji:"🎉", word:"Party", syl:["Par","ty"] },
+  { emoji:"🎪", word:"Zirkus", syl:["Zir","kus"] },
+  { emoji:"🏰", word:"Burg", syl:["Burg"] },
+  { emoji:"👻", word:"Gespenst", syl:["Ge","spenst"] },
+  { emoji:"🐉", word:"Drache", syl:["Dra","che"] },
+  { emoji:"🦸", word:"Superheld", syl:["Su","per","held"] },
+  { emoji:"🤖", word:"Roboter", syl:["Ro","bo","ter"] },
+];
+
+// Falsche Silben als Ablenker.
+const ABLENKER = ["to","mel","nu","nas","ne","gel","ma","ros"];
+
+// ---------- Sprachausgabe ----------
+// Kleinschreiben: einzelne Großbuchstaben würden sonst als
+// Buchstabennamen vorgelesen.
+function aussprechbar(t) { return t.toLowerCase(); }
+
+function sprich(text) {
+  if (!("speechSynthesis" in window)) return;
+  try {
+    const synth = window.speechSynthesis;
+    const u = new SpeechSynthesisUtterance(aussprechbar(text));
+    u.lang = "de-DE";
+    u.rate = 0.85;
+    const de = synth.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith("de"));
+    if (de) u.voice = de;
+    if (synth.speaking || synth.pending) {
+      synth.cancel();
+      setTimeout(() => synth.speak(u), 60);
+    } else {
+      synth.speak(u);
+    }
+  } catch (e) { /* Spiel nie blockieren */ }
+}
+
+if ("speechSynthesis" in window) {
+  const synth = window.speechSynthesis;
+  synth.getVoices();
+  synth.onvoiceschanged = () => synth.getVoices();
+  // Chrome-Fehler umgehen: Ausgabe bleibt nach ein paar Ansagen sonst stumm.
+  setInterval(() => { if (synth.speaking || synth.pending) synth.resume(); }, 5000);
+}
+
+// ---------- Spielzustand ----------
+let level = 0, gefüllt = [], kacheln = [], gelöst = false, letzterTipp = null;
+// Schreibweise: "upper" = alles groß (Anfänger), "normal" = normale Schreibweise.
+let modus = "upper";
+try {
+  if (localStorage.getItem("silbenwelt-modus") === "normal") modus = "normal";
+} catch (e) {}
+
+const bild = document.getElementById("bild");
+const slotsEl = document.getElementById("slots");
+const kachelnEl = document.getElementById("kacheln");
+const erfolgEl = document.getElementById("erfolg");
+const modusBtn = document.getElementById("modusBtn");
+const levelInfo = document.getElementById("levelInfo");
+
+function darstellen(t) { return modus === "upper" ? t.toUpperCase() : t; }
+
+function mische(arr) { return arr.slice().sort(() => Math.random() - 0.5); }
+
+function ladeLevel(idx) {
+  const w = WOERTER[idx];
+  // Kacheln: korrekte Silben plus Ablenker, gemischt.
+  const pool = w.syl.slice();
+  const ablenker = mische(ABLENKER);
+  let i = 0;
+  while (pool.length < Math.min(w.syl.length + 2, 6)) {
+    const d = ablenker[i % ablenker.length]; i++;
+    if (!pool.includes(d)) pool.push(d);
+  }
+  kacheln = mische(pool);
+  gefüllt = []; gelöst = false; letzterTipp = null;
+  render();
+}
+
+function naechstesWort() {
+  let next;
+  do { next = Math.floor(Math.random() * WOERTER.length); } while (next === level);
+  level = next;
+  ladeLevel(level);
+}
+
+function render() {
+  const w = WOERTER[level];
+  bild.textContent = w.emoji;
+  slotsEl.innerHTML = "";
+  w.syl.forEach((syl, i) => {
+    const d = document.createElement("div");
+    d.className = "slot" + (i < gefüllt.length ? " gelöst" : "");
+    d.textContent = darstellen(syl);
+    d.onclick = () => sprich(w.syl[i]);
+    slotsEl.appendChild(d);
+  });
+  kachelnEl.innerHTML = "";
+  if (!gelöst) {
+    kacheln.forEach((syl, idx) => {
+      const b = document.createElement("button");
+      b.className = "kachel" + (gefüllt.includes(idx) ? " benutzt" : "");
+      b.textContent = darstellen(syl);
+      b.onclick = () => tippe(idx, syl, b);
+      kachelnEl.appendChild(b);
+    });
+  }
+  erfolgEl.className = gelöst ? "" : "versteckt";
+  if (gelöst) {
+    erfolgEl.innerHTML =
+      '<div class="wort">' + darstellen(w.word) + ' 🎉</div>' +
+      '<div class="lob">Super gelesen!</div>';
+  }
+  modusBtn.textContent = modus === "upper" ? "ABC → Abc" : "Abc → ABC";
+  levelInfo.textContent = "Wort " + (level + 1) + " / " + WOERTER.length;
+}
+
+// Erster Tipp: Silbe nur vorlesen. Zweiter Tipp auf dieselbe Kachel
+// innerhalb kurzer Zeit: Silbe einsetzen (Doppelklick).
+function tippe(idx, syl, el) {
+  if (gelöst || gefüllt.includes(idx)) return;
+  const jetzt = Date.now();
+  const istDoppelt = letzterTipp && letzterTipp.idx === idx && jetzt - letzterTipp.zeit < 700;
+  if (!istDoppelt) {
+    sprich(syl);
+    letzterTipp = { idx, zeit: jetzt };
+    return;
+  }
+  letzterTipp = null;
+  const erwartet = WOERTER[level].syl[gefüllt.length];
+  if (syl === erwartet) {
+    gefüllt.push(idx);
+    if (gefüllt.length === WOERTER[level].syl.length) {
+      gelöst = true;
+      sprich(WOERTER[level].word);
+      render();
+      setTimeout(naechstesWort, 2600);
+      return;
+    }
+    render();
+  } else {
+    el.classList.add("falsch");
+    setTimeout(() => el.classList.remove("falsch"), 500);
+  }
+}
+
+bild.onclick = () => sprich(WOERTER[level].word);
+
+modusBtn.onclick = () => {
+  modus = modus === "upper" ? "normal" : "upper";
+  try { localStorage.setItem("silbenwelt-modus", modus); } catch (e) {}
+  render();
+};
+
+ladeLevel(level);
+</script>
+</body>
+</html>
