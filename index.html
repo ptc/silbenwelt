@@ -26,11 +26,13 @@
     font-size: 30px; font-weight: 700; color: #fff; background: #fbbf24;
     border: none; border-bottom: 8px solid #d97706; border-radius: 16px;
     padding: 16px 24px; cursor: pointer; box-shadow: 0 8px 16px rgba(0,0,0,.12);
-    transition: all .1s;
+    transition: all .1s; touch-action: none;
   }
   .kachel:active { border-bottom-width: 4px; transform: translateY(4px); }
   .kachel.benutzt { background: #e2e8f0; color: #cbd5e1; border-bottom-color: #cbd5e1; cursor: default; }
   .kachel.falsch { animation: shake .3s ease-in-out; }
+  .kachel.dragGhost { position: fixed; z-index: 1000; pointer-events: none; opacity: .85; margin: 0; }
+  .slot.ziel { border-color: #fbbf24; background: rgba(251,191,36,.35); }
   #erfolg { text-align: center; animation: pop .4s ease-out; }
   #erfolg .wort { font-size: 48px; font-weight: 800; color: #059669; margin: 0 0 8px; }
   #erfolg .lob { font-size: 18px; color: #475569; }
@@ -106,7 +108,7 @@ const WOERTER = [
   { emoji:"🐹", word:"Hamster", syl:["Ham","ster"] },
   { emoji:"🐺", word:"Wolf", syl:["Wolf"] },
   { emoji:"🦙", word:"Lama", syl:["La","ma"] },
-  { emoji:"🍏", word:"Birne", syl:["Bir","ne"] },
+  { emoji:"🍏", word:"Apfel", syl:["Ap","fel"] },
   { emoji:"🍒", word:"Kirsche", syl:["Kir","sche"] },
   { emoji:"🍓", word:"Erdbeere", syl:["Erd","bee","re"] },
   { emoji:"🍇", word:"Traube", syl:["Trau","be"] },
@@ -177,28 +179,10 @@ function aussprechbar(t) { return t.toLowerCase(); }
 
 function sprich(text) {
   if (!("speechSynthesis" in window)) return;
-  try {
-    const synth = window.speechSynthesis;
-    const u = new SpeechSynthesisUtterance(aussprechbar(text));
-    u.lang = "de-DE";
-    u.rate = 0.85;
-    const de = synth.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith("de"));
-    if (de) u.voice = de;
-    if (synth.speaking || synth.pending) {
-      synth.cancel();
-      setTimeout(() => synth.speak(u), 60);
-    } else {
-      synth.speak(u);
-    }
-  } catch (e) { /* Spiel nie blockieren */ }
-}
-
-if ("speechSynthesis" in window) {
-  const synth = window.speechSynthesis;
-  synth.getVoices();
-  synth.onvoiceschanged = () => synth.getVoices();
-  // Chrome-Fehler umgehen: Ausgabe bleibt nach ein paar Ansagen sonst stumm.
-  setInterval(() => { if (synth.speaking || synth.pending) synth.resume(); }, 5000);
+  const u = new SpeechSynthesisUtterance(aussprechbar(text));
+  u.lang = "de-DE";
+  u.rate = 0.85;
+  window.speechSynthesis.speak(u);
 }
 
 // ---------- Spielzustand ----------
@@ -248,9 +232,12 @@ function render() {
   slotsEl.innerHTML = "";
   w.syl.forEach((syl, i) => {
     const d = document.createElement("div");
-    d.className = "slot" + (i < gefüllt.length ? " gelöst" : "");
-    d.textContent = darstellen(syl);
-    d.onclick = () => sprich(w.syl[i]);
+    const offen = i < gefüllt.length;
+    d.className = "slot" + (offen ? " gelöst" : "");
+    d.dataset.slot = i;
+    // Leere Slots zeigen nichts – die Lösung soll nicht vorab dastehen.
+    d.textContent = offen ? darstellen(syl) : "";
+    d.onclick = () => { if (offen) sprich(syl); };
     slotsEl.appendChild(d);
   });
   kachelnEl.innerHTML = "";
@@ -260,6 +247,7 @@ function render() {
       b.className = "kachel" + (gefüllt.includes(idx) ? " benutzt" : "");
       b.textContent = darstellen(syl);
       b.onclick = () => tippe(idx, syl, b);
+      if (!gefüllt.includes(idx)) setupDrag(b, idx, syl);
       kachelnEl.appendChild(b);
     });
   }
@@ -273,18 +261,8 @@ function render() {
   levelInfo.textContent = "Wort " + (level + 1) + " / " + WOERTER.length;
 }
 
-// Erster Tipp: Silbe nur vorlesen. Zweiter Tipp auf dieselbe Kachel
-// innerhalb kurzer Zeit: Silbe einsetzen (Doppelklick).
-function tippe(idx, syl, el) {
-  if (gelöst || gefüllt.includes(idx)) return;
-  const jetzt = Date.now();
-  const istDoppelt = letzterTipp && letzterTipp.idx === idx && jetzt - letzterTipp.zeit < 700;
-  if (!istDoppelt) {
-    sprich(syl);
-    letzterTipp = { idx, zeit: jetzt };
-    return;
-  }
-  letzterTipp = null;
+// Silbe in den nächsten freien Slot einsetzen (oder falsch schütteln).
+function platziere(idx, syl, el) {
   const erwartet = WOERTER[level].syl[gefüllt.length];
   if (syl === erwartet) {
     gefüllt.push(idx);
@@ -300,6 +278,84 @@ function tippe(idx, syl, el) {
     el.classList.add("falsch");
     setTimeout(() => el.classList.remove("falsch"), 500);
   }
+}
+
+// Erster Tipp: Silbe nur vorlesen. Zweiter Tipp auf dieselbe Kachel
+// innerhalb kurzer Zeit: Silbe einsetzen (Doppelklick).
+function tippe(idx, syl, el) {
+  if (gelöst || gefüllt.includes(idx)) return;
+  if (el.dataset.suppress) return; // Klick direkt nach einem Drag ignorieren
+  const jetzt = Date.now();
+  const istDoppelt = letzterTipp && letzterTipp.idx === idx && jetzt - letzterTipp.zeit < 700;
+  if (!istDoppelt) {
+    sprich(syl);
+    letzterTipp = { idx, zeit: jetzt };
+    return;
+  }
+  letzterTipp = null;
+  platziere(idx, syl, el);
+}
+
+// Drag & Drop per Pointer Events (funktioniert mit Maus und Touch):
+// Kachel auf den nächsten leeren Slot ziehen → wird eingesetzt.
+function setupDrag(el, idx, syl) {
+  let startX = 0, startY = 0, ghost = null, dragging = false;
+  const slotAt = (e) => {
+    const t = document.elementFromPoint(e.clientX, e.clientY);
+    return t && t.closest ? t.closest(".slot") : null;
+  };
+  const zielMarkieren = (e) => {
+    slotsEl.querySelectorAll(".slot.ziel").forEach(x => x.classList.remove("ziel"));
+    const s = slotAt(e);
+    if (s && Number(s.dataset.slot) === gefüllt.length) s.classList.add("ziel");
+  };
+  el.addEventListener("pointerdown", (e) => {
+    if (gelöst || gefüllt.includes(idx)) return;
+    if (e.button !== 0) return; // nur linke Maustaste / Touch
+    startX = e.clientX; startY = e.clientY; dragging = false;
+    // Pointer-Capture: ohne das bekommt die Kachel bei der Maus keine
+    // pointermove/pointerup mehr, sobald der Zeiger das Element verlässt.
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  el.addEventListener("pointermove", (e) => {
+    if (gelöst || gefüllt.includes(idx)) return;
+    if ((e.buttons & 1) === 0) return; // nur bei gedrückter Maustaste / Finger
+    if (!dragging) {
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) < 8) return;
+      dragging = true;
+      ghost = el.cloneNode(true);
+      ghost.classList.add("dragGhost");
+      ghost.textContent = ""; // Ghost bleibt leer – Silbe erst beim Loslassen sichtbar
+      ghost.style.width = el.offsetWidth + "px";
+      document.body.appendChild(ghost);
+    }
+    e.preventDefault();
+    ghost.style.left = (e.clientX - ghost.offsetWidth / 2) + "px";
+    ghost.style.top = (e.clientY - 30) + "px";
+    zielMarkieren(e);
+  });
+  el.addEventListener("pointerup", (e) => {
+    if (!dragging) return;
+    e.preventDefault();
+    const s = slotAt(e);
+    if (s && Number(s.dataset.slot) === gefüllt.length) {
+      platziere(idx, syl, el);
+    } else if (s) {
+      // Nicht der nächste freie Slot → schütteln.
+      el.classList.add("falsch");
+      setTimeout(() => el.classList.remove("falsch"), 500);
+    }
+    if (ghost) ghost.remove();
+    ghost = null; dragging = false;
+    slotsEl.querySelectorAll(".slot.ziel").forEach(x => x.classList.remove("ziel"));
+    el.dataset.suppress = "1"; // den Klick nach dem Drag unterdrücken
+    setTimeout(() => { delete el.dataset.suppress; }, 0);
+  });
+  el.addEventListener("pointercancel", () => {
+    if (ghost) ghost.remove();
+    ghost = null; dragging = false;
+    slotsEl.querySelectorAll(".slot.ziel").forEach(x => x.classList.remove("ziel"));
+  });
 }
 
 bild.onclick = () => sprich(WOERTER[level].word);
