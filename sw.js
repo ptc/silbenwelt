@@ -1,6 +1,6 @@
 // Silbenwelt Service Worker: cache-first, offline-fähig.
 // Bei neuem Deploy Cache-Version erhoehen (v1 -> v2 ...).
-const CACHE = "silbenwelt-v3";
+const CACHE = "silbenwelt-v4";
 const ASSETS = [
   "./",
   "./index.html",

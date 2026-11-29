@@ -132,8 +132,14 @@ const WOERTER_FALLBACK = {
 let WOERTER = WOERTER_FALLBACK[sprache];
 
 function ladeWortliste() {
-  return fetch("./words." + sprache + ".json")
-    .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+  // Timeout, damit ein haengender fetch (z. B. offline im PWA) nicht ewig
+  // die Fallback-Liste blockiert.
+  const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 4000));
+  return Promise.race([
+    fetch("./words." + sprache + ".json")
+      .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
+    timeout
+  ])
     .then(d => { WOERTER = d; })
     .catch(() => { WOERTER = WOERTER_FALLBACK[sprache] || WOERTER_FALLBACK.de; });
 }
@@ -230,8 +236,9 @@ function ladeLevel(idx) {
 }
 
 function naechstesWort() {
-  let next;
   const L = wortliste();
+  if (L.length <= 1) return; // Endlosschleife vermeiden
+  let next;
   do { next = Math.floor(Math.random() * L.length); } while (next === level);
   level = next;
   ladeLevel(level);
@@ -429,8 +436,14 @@ sprachBtn.onclick = () => {
 document.documentElement.lang = sprache;
 initSterneReset();
 renderSterne();
+// Sofort ein zufaelliges Wort zeigen (nicht immer das erste = Banane),
+// dann nach dem Laden der vollen Wortliste erneut mischen.
+level = Math.floor(Math.random() * wortliste().length);
 ladeLevel(level);
-ladeWortliste().then(() => ladeLevel(Math.floor(Math.random() * wortliste().length)));
+ladeWortliste().then(() => {
+  level = Math.floor(Math.random() * wortliste().length);
+  ladeLevel(level);
+});
 
 // PWA: Service Worker registrieren (offline, installierbar).
 if ("serviceWorker" in navigator) {
