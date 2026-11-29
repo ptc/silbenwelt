@@ -4,15 +4,15 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Subtraktion</title>
-<link rel="manifest" href="./manifest.webmanifest?v=35" />
+<link rel="manifest" href="./manifest.webmanifest?v=36" />
 <meta name="theme-color" content="#bae6fd" />
 <meta name="description" content="Subtraktionsspiel für Kinder: Fahrstuhl im Haus, Etagen fahren. Deutsch/Englisch, offline." />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Subtraktion" />
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=35" />
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=35" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=36" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=36" />
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -179,8 +179,8 @@
   <div id="tasten"></div>
   <div id="spiele"></div>
 
-<script src="./shared.js?v=35"></script>
-<script src="./spiele.js?v=35"></script>
+<script src="./shared.js?v=36"></script>
+<script src="./spiele.js?v=36"></script>
 <script>
 "use strict";
 
@@ -498,12 +498,14 @@ hausEl.addEventListener("click", (e) => {
   const et = e.target && e.target.closest ? e.target.closest(".etage") : null;
   if (!et || Number(et.dataset.f) !== a) return;
   // Figur ist Kind von #hausWrap: left-% bezieht sich auf hausWrap (Haus + Schacht),
-  // deshalb Klick-Koordinate exakt auf hausWrap umrechnen, sonst landet sie versetzt.
+  // deshalb Klick-Koordinate exakt auf hausWrap umrechnen. Halbe Figurbreite abziehen,
+  // damit das Emoji zentriert auf dem Klick steht (sonst leichter Rechts-Offset).
   const w = hausWrapEl.getBoundingClientRect();
   const hr = hausEl.getBoundingClientRect();
-  let x = ((e.clientX - w.left) / w.width) * 100;
-  const maxX = ((hr.right - w.left) / w.width) * 100; // rechter Rand des Hauses
-  x = Math.max(2, Math.min(maxX - 4, x));
+  const fw = figurEl.offsetWidth || 0;
+  let x = ((e.clientX - w.left - fw / 2) / w.width) * 100;
+  const maxX = ((hr.right - w.left - fw) / w.width) * 100; // rechter Rand des Hauses minus Figurbreite
+  x = Math.max(2, Math.min(maxX, x));
   figurEl.style.left = x + "%";
 });
 
