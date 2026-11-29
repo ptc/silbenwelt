@@ -25,7 +25,7 @@ offline-fähig, installierbar. Plain HTML/CSS/JS — **kein Build, kein Framewor
 
 - **localStorage-Keys:** `silbenwelt-sprache` (de/en, von allen Modulen geteilt), `silbenwelt-modus`, `silbenwelt-nur2`, `silbenwelt-gami`, `silbenwelt-trennung`, `silbenwelt-sterne`, `silbenwelt-heute`; 1×1: `1x1-stufe`, `1x1-zug`.
 - **Mehrsprachigkeit:** UI-Texte pro Seite in `UIP = { de: {...}, en: {...} }`; TTS über `sprich()` (Text kleinschreiben, `lang` de-DE/en-US je nach Sprache). Neue Texte immer **de + en** pflegen.
-- **Wortlisten:** `syl` = Duden-konforme Trennung, optionales `syl2` = lautgetreue Variante. Beim Erweitern **beide Dateien** (de+en) an derselben Stelle ändern, Format kompakt halten, dann `tools/check_syl.py` laufen lassen (prüft Duden via pyphen + de/en-Parität + Silben-Join).
+- **Wortlisten:** `syl` = orthografisch korrekte Trennung (Rechtschreibung), optionales `syl2` = lautgetreue Variante. Beim Erweitern **beide Dateien** (de+en) an derselben Stelle ändern, Format kompakt halten, dann `tools/check_syl.py` laufen lassen (prüft Orthografie via pyphen/de_DE + de/en-Parität + Silben-Join).
 - **`file://` muss funktionieren:** Wortlisten per `fetch` mit eingebautem Fallback (Mini-Liste pro Sprache). Das 1×1 braucht kein JSON.
 - **PWA/Service Worker:** Bei jedem Deploy Cache-Version in `sw.js` erhöhen (`silbenwelt-vN`) und neue Dateien in `ASSETS` eintragen, sonst hängen alte Caches. **Version bumpen an drei Stellen mit derselben Nummer N:** `CACHE` in `sw.js`, `VERSION` in `shared.js` und die `?v=N`-Querystrings in allen HTML-Dateien (Scripts, Manifest, Icons). Seiten registrieren den SW als `./sw.js?v=VERSION`; `sw.js` matcht mit `ignoreSearch`, damit die Query den SW-Cache nicht sprengt.
 - **Kein Dark Patterns:** keine Timer, keine Streak-Druck, keine Bestrafung; Gamification (Sterne/Konfetti) ist abschaltbar und per Long-Press auf die Sternleiste zurücksetzbar.
@@ -50,7 +50,7 @@ offline-fähig, installierbar. Plain HTML/CSS/JS — **kein Build, kein Framewor
 node --check shared.js sw.js                      # Syntax
 # Inline-Skripte: <script> aus der HTML extrahieren und node --check
 PYTHONPATH=$(echo /tmp/pyphen-venv/lib/python*/site-packages) \
-  python3 -c "exec(open('tools/check_syl.py').read())"   # Duden + Parität + Joins
+  python3 -c "exec(open('tools/check_syl.py').read())"   # Orthografie + Parität + Joins
 python3 -c "import json; json.load(open('words.de.json')); json.load(open('words.en.json'))"
 ```
 

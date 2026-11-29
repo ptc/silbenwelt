@@ -4,14 +4,14 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Silbenwelt</title>
-<link rel="manifest" href="./manifest.webmanifest?v=14" />
+<link rel="manifest" href="./manifest.webmanifest?v=15" />
 <meta name="theme-color" content="#bae6fd" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Silbenwelt" />
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=14" />
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=14" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=15" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=15" />
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -128,8 +128,8 @@
 
   <div id="spiele"></div>
 
-<script src="./shared.js?v=14"></script>
-<script src="./spiele.js?v=14"></script>
+<script src="./shared.js?v=15"></script>
+<script src="./spiele.js?v=15"></script>
 <script>
 "use strict";
 
@@ -190,7 +190,7 @@ const UIP = {
     modusUpper: "ABC → Abc", modusNormal: "Abc → ABC",
     silbenAn: "nur 2 Buchstaben: an", silbenAus: "nur 2 Buchstaben: aus",
     gamiAn: "Sterne: an", gamiAus: "Sterne: aus",
-    trennDuden: "Trennung: Duden", trennPhon: "Trennung: lautgetreu",
+    trennDuden: "Trennung: orthografisch", trennPhon: "Trennung: lautgetreu",
     sprachBtn: "DE → EN",
     wort: "Wort",
     lob: "Super gelesen!"
@@ -199,7 +199,7 @@ const UIP = {
     modusUpper: "ABC → Abc", modusNormal: "Abc → ABC",
     silbenAn: "2 letters only: on", silbenAus: "2 letters only: off",
     gamiAn: "Stars: on", gamiAus: "Stars: off",
-    trennDuden: "Split: standard", trennPhon: "Split: phonetic",
+    trennDuden: "Split: orthographic", trennPhon: "Split: phonetic",
     sprachBtn: "EN → DE",
     wort: "Word",
     lob: "Great reading!"
@@ -221,7 +221,8 @@ try {
   if (localStorage.getItem("silbenwelt-nur2") === "1") nurZwei = true;
 } catch (e) {}
 
-// Silbentrennung: "duden" (Rechtschreibung) oder "phon" (lautgetreu/phonetisch).
+// Silbentrennung: orthografisch (Rechtschreibung, interner Wert "duden") oder
+// lautgetreu/phonetisch ("phon").
 let trennung = "duden";
 try {
   if (localStorage.getItem("silbenwelt-trennung") === "phon") trennung = "phon";
@@ -315,7 +316,7 @@ function render() {
   silbenBtn.textContent = nurZwei ? t.silbenAn : t.silbenAus;
   gamiBtn.textContent = gamification ? t.gamiAn : t.gamiAus;
   trennBtn.textContent = trennung === "phon" ? t.trennPhon : t.trennDuden;
-  // Die Duden-Trennung ist deutsch-spezifisch: Button nur auf Deutsch zeigen.
+  // Die orthografische Trennung ist deutsch-spezifisch: Button nur auf Deutsch zeigen.
   trennBtn.style.display = sprache === "de" ? "" : "none";
   levelInfo.textContent = t.wort + " " + (level + 1) + " / " + wortliste().length;
 }

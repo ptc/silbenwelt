@@ -34,7 +34,7 @@ Zwischen den Spielen wechselt man auf der Startseite über die großen Kacheln o
 - **Sprache (DE → EN):** Alle Texte, Wortlisten und die Sprachausgabe (de-DE / en-US) schalten mit um. Wird im Browser gespeichert und von allen Spielen geteilt.
 - **ABC / Abc** (nur Silben): Großbuchstaben (Standard für Anfänger) oder normale Schreibweise.
 - **nur 2 Buchstaben** (nur Silben): nur Wörter, deren Silben alle genau 2 Buchstaben haben.
-- **Trennung: Duden / lautgetreu** (nur Silben, nur Deutsch): zwei Silben-Varianten pro Wort (`syl` / `syl2`).
+- **Trennung: orthografisch / lautgetreu** (nur Silben, nur Deutsch): zwei Silben-Varianten pro Wort (`syl` = Rechtschreibung, `syl2` = lautgetreu).
 - **Sterne an/aus** (nur Silben-Seite): Gamification komplett abschaltbar; Long-Press auf die Sternleiste setzt die Sterne zurück (Eltern-Kontrolle). Die Sterne werden von allen Spielen geteilt.
 
 ## Wortlisten
