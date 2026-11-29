@@ -4,15 +4,15 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Subtraktion</title>
-<link rel="manifest" href="./manifest.webmanifest?v=19" />
+<link rel="manifest" href="./manifest.webmanifest?v=20" />
 <meta name="theme-color" content="#bae6fd" />
 <meta name="description" content="Subtraktionsspiel für Kinder: Fahrstuhl im Haus, Etagen fahren. Deutsch/Englisch, offline." />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Subtraktion" />
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=19" />
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=19" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=20" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=20" />
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -78,11 +78,14 @@
     flex: 1; display: flex; align-items: center; gap: 6px; padding: 0 8px;
     border-bottom: 1px solid #fed7aa; font-weight: 800; color: #9a3412;
   }
-  .etage .tuer { margin-left: auto; font-weight: 400; }
+  .etage .tuer, .etage .landschaft, .etage .erde { margin-left: auto; font-weight: 400; font-size: .85em; }
+  /* EG (0): Landschaft mit Himmel und Baeumen; Keller (< 0): Erde. */
+  .etage.eg { background: linear-gradient(to bottom, #7dd3fc, #e0f2fe); color: #0c4a6e; }
+  .etage.keller { background: linear-gradient(to bottom, #a16207, #713f12); color: #fef3c7; border-bottom-color: #78350f; }
   .etage:last-child { border-bottom: none; }
   .etage .nr { min-width: 2.2ch; }
   .etage.ziel { animation: blink .7s ease-in-out infinite; }
-  @keyframes blink { 0%,100% { background: #fde68a; } 50% { background: #fff7ed; } }
+  @keyframes blink { 0%,100% { filter: brightness(1.35) saturate(1.3); } 50% { filter: none; } }
   #schacht {
     position: absolute; right: 0; top: 0; bottom: 0; width: var(--sw);
     border: 3px solid #b45309; border-radius: 12px; background: #e2e8f0;
@@ -159,8 +162,8 @@
   <div id="tasten"></div>
   <div id="spiele"></div>
 
-<script src="./shared.js?v=19"></script>
-<script src="./spiele.js?v=19"></script>
+<script src="./shared.js?v=20"></script>
+<script src="./spiele.js?v=20"></script>
 <script>
 "use strict";
 
@@ -311,16 +314,17 @@ function render() {
   hausEl.innerHTML = "";
   for (let f = ETAGEN_OBEN; f >= ETAGEN_UNTEN; f--) {
     const e = document.createElement("div");
-    e.className = "etage" + (f === b ? " ziel" : "");
+    // EG (0) als Landschaft, Keller (< 0) als Erde, OGs mit Tuer.
+    e.className = "etage" + (f === 0 ? " eg" : f < 0 ? " keller" : "") + (f === b ? " ziel" : "");
     e.dataset.f = f;
     const nr = document.createElement("span");
     nr.className = "nr";
     nr.textContent = f;
-    const tuer = document.createElement("span");
-    tuer.className = "tuer";
-    tuer.textContent = "🚪";
+    const rechts = document.createElement("span");
+    rechts.className = f === 0 ? "landschaft" : f < 0 ? "erde" : "tuer";
+    rechts.textContent = f === 0 ? "☀️🌳🌲" : f < 0 ? "🪨" : "🚪";
     e.appendChild(nr);
-    e.appendChild(tuer);
+    e.appendChild(rechts);
     hausEl.appendChild(e);
   }
   figurEl.style.top = topFor(a);
