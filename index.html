@@ -46,17 +46,16 @@
   #erfolg { text-align: center; animation: pop .4s ease-out; }
   #erfolg .wort { font-size: clamp(32px, 10vw, 48px); font-weight: 800; color: #059669; margin: 0 0 8px; }
   #erfolg .lob { font-size: 18px; color: #475569; }
-  #modusBtn, #silbenBtn, #gamiBtn, #levelInfo {
-    position: absolute; top: 16px; font-weight: 600; color: #64748b;
+  #einstellungen {
+    position: absolute; top: 12px; left: 12px; right: 12px;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
   }
   #modusBtn, #silbenBtn, #gamiBtn {
     border: none; background: rgba(255,255,255,.7); padding: 8px 16px;
     border-radius: 999px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.1);
+    font-weight: 600; color: #64748b; white-space: nowrap;
   }
-  #modusBtn { left: 24px; }
-  #silbenBtn { left: 50%; transform: translateX(-50%); }
-  #gamiBtn { top: 56px; left: 50%; transform: translateX(-50%); }
-  #levelInfo { right: 24px; }
+  #levelInfo { margin-left: auto; font-weight: 600; color: #64748b; }
   #sterne { display: flex; gap: 6px; font-size: 28px; margin-bottom: 4px; }
   #sterne .stern { opacity: .3; filter: grayscale(1); }
   #sterne .stern.voll { opacity: 1; filter: none; animation: pop .3s ease-out; }
@@ -80,10 +79,12 @@
 </style>
 </head>
 <body>
-  <button id="modusBtn"></button>
-  <button id="silbenBtn"></button>
-  <button id="gamiBtn"></button>
-  <div id="levelInfo"></div>
+  <div id="einstellungen">
+    <button id="modusBtn"></button>
+    <button id="silbenBtn"></button>
+    <button id="gamiBtn"></button>
+    <div id="levelInfo"></div>
+  </div>
   <div id="sterne"></div>
   <div id="zaehler"></div>
   <div id="bild"></div>
