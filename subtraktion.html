@@ -4,15 +4,15 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Subtraktion</title>
-<link rel="manifest" href="./manifest.webmanifest?v=21" />
+<link rel="manifest" href="./manifest.webmanifest?v=22" />
 <meta name="theme-color" content="#bae6fd" />
 <meta name="description" content="Subtraktionsspiel für Kinder: Fahrstuhl im Haus, Etagen fahren. Deutsch/Englisch, offline." />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Subtraktion" />
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=21" />
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=21" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=22" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=22" />
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -59,11 +59,15 @@
   #hausWrap {
     --sw: clamp(52px, 15vw, 76px);
     position: relative; width: min(340px, 100%);
-    height: clamp(220px, 38vh, 340px); margin: 34px 0 14px;
+    height: clamp(220px, 38vh, 340px); margin: 48px 0 14px;
   }
   #dach {
-    position: absolute; left: -8px; right: calc(var(--sw) + 16px); top: -32px; height: 36px;
+    position: absolute; left: -5px; right: calc(var(--sw) + 13px); top: -32px; height: 34px;
     background: #b91c1c; clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+  #schornstein {
+    position: absolute; left: 68%; top: -46px; width: 16px; height: 26px;
+    background: #7f1d1d; border-radius: 3px 3px 0 0;
   }
   #haus {
     position: absolute; left: 0; top: 0; bottom: 0; right: calc(var(--sw) + 8px);
@@ -71,10 +75,10 @@
     border: 3px solid #b45309; border-radius: 0 0 12px 12px; overflow: hidden; background: #fff7ed;
   }
   .etage {
-    flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 0 8px;
+    position: relative; flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 8px;
     border-bottom: 1px solid #fed7aa; font-weight: 800; color: #9a3412;
   }
-  .etage .tuer { font-weight: 400; font-size: 1.25em; }
+  .etage .geschenk { position: absolute; right: 8px; font-size: 1.2em; animation: pop .4s ease-out; }
   /* Draussen neben dem Haus: OG = Himmel (transparent), EG = Wiese mit Baeumen, Keller = Erde. */
   #umgebung {
     position: absolute; left: -14px; right: -14px; top: 0; bottom: 0;
@@ -88,8 +92,11 @@
   #umgebung .kel { flex: 3; background: linear-gradient(to bottom, #a16207, #713f12); }
   .etage:last-child { border-bottom: none; }
   .etage .nr { min-width: 2.2ch; }
-  .etage.ziel { animation: blink .7s ease-in-out infinite; }
-  @keyframes blink { 0%,100% { filter: brightness(1.35) saturate(1.3); } 50% { filter: none; } }
+  .etage.ziel { animation: blink .6s ease-in-out infinite; }
+  @keyframes blink {
+    0%,100% { background: #f59e0b; box-shadow: inset 0 0 0 4px #d97706; }
+    50% { background: #fde68a; box-shadow: inset 0 0 0 0 rgba(217,119,6,0); }
+  }
   #schacht {
     position: absolute; right: 0; top: 0; bottom: 0; width: var(--sw);
     border: 3px solid #b45309; border-radius: 12px; background: #e2e8f0;
@@ -139,7 +146,7 @@
     #sterne { font-size: 20px; margin-bottom: 2px; }
     #zaehler { display: none; }
     #aufgabe { font-size: clamp(24px, 9vh, 36px); margin-bottom: 8px; }
-    #hausWrap { height: clamp(150px, 46vh, 300px); margin: 30px 0 14px; }
+    #hausWrap { height: clamp(150px, 46vh, 300px); margin: 48px 0 14px; }
     #tasten { grid-template-columns: repeat(3, clamp(52px, 14vh, 76px)); gap: 8px; }
     .taste { height: clamp(36px, 11vh, 56px); font-size: clamp(16px, 5vh, 24px); border-bottom-width: 6px; }
   }
@@ -157,6 +164,7 @@
   <div id="aufgabe"><span id="eingabe"></span></div>
   <div id="hausWrap">
     <div id="dach"></div>
+    <div id="schornstein"></div>
     <div id="umgebung"><div class="og"></div><div class="eg">🌳🌲🌷🌼🌳</div><div class="kel"></div></div>
     <div id="haus"></div>
     <div id="schacht"></div>
@@ -166,8 +174,8 @@
   <div id="tasten"></div>
   <div id="spiele"></div>
 
-<script src="./shared.js?v=21"></script>
-<script src="./spiele.js?v=21"></script>
+<script src="./shared.js?v=22"></script>
+<script src="./spiele.js?v=22"></script>
 <script>
 "use strict";
 
@@ -268,7 +276,14 @@ async function fahre() {
   for (let f = a + step; ; f += step) {
     fahrstuhlEl.style.top = topFor(f);
     figurEl.style.top = topFor(f);
-    if (f === b) break;
+    if (f === b) {
+      // Geschenk in der Ziel-Etage einsammeln
+      const et = hausEl.children[ETAGEN_OBEN - b];
+      const g = et && et.children.find(c => c.className === "geschenk");
+      if (g) g.style.display = "none";
+      figurEl.textContent = "🧍🎁";
+      break;
+    }
     await sleep(480);
   }
   await sleep(360);
@@ -324,17 +339,18 @@ function render() {
     nr.className = "nr";
     nr.textContent = f;
     e.appendChild(nr);
-    // zwei Tueren pro Etage, ueber die Breite verteilt
-    for (let i = 0; i < 2; i++) {
-      const tuer = document.createElement("span");
-      tuer.className = "tuer";
-      tuer.textContent = "🚪";
-      e.appendChild(tuer);
+    // In der Ziel-Etage liegt ein Geschenk, das die Figur einsammelt.
+    if (f === b) {
+      const g = document.createElement("span");
+      g.className = "geschenk";
+      g.textContent = "🎁";
+      e.appendChild(g);
     }
     hausEl.appendChild(e);
   }
   figurEl.style.top = topFor(a);
   figurEl.style.left = LINKS_ETAGE;
+  figurEl.textContent = "🧍";
   fahrstuhlEl.style.top = topFor(a);
   tastenEl.innerHTML = "";
   ["1","2","3","4","5","6","7","8","9","⌫","0","✓"].forEach(k => {
