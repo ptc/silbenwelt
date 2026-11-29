@@ -12,6 +12,7 @@ offline-fähig, installierbar. Plain HTML/CSS/JS — **kein Build, kein Framewor
 | `silben.html` | Silben-Modul (früher index.html), Inline-`<script>` plus `shared.js` + `spiele.js` |
 | `1x1.html` | 1×1-Modul (gleicher Aufbau wie silben.html) |
 | `1plus1.html` | 1+1-Modul (Addition; Hilfe: zwei Züge mit je einem Waggon) |
+| `subtraktion.html` | Subtraktions-Modul (Fahrstuhl im Haus, Etagen 5 bis −3, animierte Fahrt; Plan: `docs/subtraktion-plan.md`) |
 | `shared.js` | Gemeinsame Basis aller Module: Sprache, TTS (`sprich`), Zahlenwörter 1–100 (`zahlWort`), Sterne/Konfetti (`sternGewinnen`, `renderSterne`, `initSterneReset`), UI-Basis (`UI`) |
 | `spiele.js` | Spielauswahl: rendert die Leiste `#spiele` (unten, fest) auf den Spielseiten — inkl. 🏠-Button zurück zur Startseite (`index.html`); Navigation + aktiv-Markierung am Dateinamen; in jede Spielseite nach `shared.js` einbinden und in `render()` `renderSpiele()` aufrufen |
 | `words.de.json` / `words.en.json` | Wortlisten, **kompakt: ein Wort pro Zeile**. Parität Pflicht: gleiche Emojis, gleiche Reihenfolge |
@@ -31,6 +32,11 @@ offline-fähig, installierbar. Plain HTML/CSS/JS — **kein Build, kein Framewor
 - **Kein Dark Patterns:** keine Timer, keine Streak-Druck, keine Bestrafung; Gamification (Sterne/Konfetti) ist abschaltbar und per Long-Press auf die Sternleiste zurücksetzbar.
 - **UI-Stil:** Oben `#einstellungen` (Sprache, Modus, Sterne …), **unten** die feste Spielauswahl-Leiste `#spiele` (eigene Pills, aktuelles Spiel `.aktiv`, Logik in `spiele.js`). Pills responsiv mit `clamp()`, Kacheln mit `border-bottom`-3D-Effekt, falsche Eingabe schüttelt (`shake`), Slots zeigen Lösungen erst nach dem Einsetzen. `body` hat unten Padding, damit die feste Leiste nichts verdeckt.
 - **Neues Modul:** eigene HTML-Seite nach Muster `docs/1x1-plan.md` — `shared.js` + `spiele.js` einbinden, Seite in `sw.js` ASSETS + Cache bumpen, in `spiele.js` (`SPIELE`) und auf der Startseite (`index.html`, `AUSWAHL`) eintragen.
+
+## Vorgaben
+- das Spiel soll immer Reponsive sein und als PWA funktionieren. 
+- Bedenke die bereits vorhande Mehrsprachigkeit (aktuell de und en)
+- 
 
 ## Deploy
 

@@ -4,7 +4,7 @@
 
 // Deploy-Versionsnummer: muss identisch sein mit der Cache-Version in sw.js
 // (silbenwelt-vN) und den ?v=N-Querystrings in allen HTML-Dateien.
-const VERSION = "16";
+const VERSION = "18";
 
 // ---------- Sprache ----------
 // "de" oder "en". Wird in localStorage geteilt, damit alle Module mitziehen.
@@ -41,7 +41,8 @@ function zahlWortDe(n) {
   if (n < 20) return ZAHLEN_DE[n - 10] + "zehn";
   if (n === 100) return "hundert";
   const z = Math.floor(n / 10), e = n % 10;
-  return e === 0 ? ZEHNER_DE[z] : ZAHLEN_DE[e] + "und" + ZEHNER_DE[z];
+  // "einundzwanzig" (nicht "einsundzwanzig")
+  return e === 0 ? ZEHNER_DE[z] : (e === 1 ? "ein" : ZAHLEN_DE[e]) + "und" + ZEHNER_DE[z];
 }
 
 const ZAHLEN_EN = ["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
@@ -53,7 +54,10 @@ function zahlWortEn(n) {
   return e === 0 ? ZEHNER_EN[z] : ZEHNER_EN[z] + "-" + ZAHLEN_EN[e];
 }
 
-function zahlWort(n) { return sprache === "de" ? zahlWortDe(n) : zahlWortEn(n); }
+function zahlWort(n) {
+  if (n < 0) return "minus " + zahlWort(-n); // de/en: "minus eins" / "minus one"
+  return sprache === "de" ? zahlWortDe(n) : zahlWortEn(n);
+}
 
 // ---------- UI-Basistexte (Module ergaenzen eigene Keys in UIP) ----------
 const UI = {

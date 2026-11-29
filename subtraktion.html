@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Subtraktion</title>
+<link rel="manifest" href="./manifest.webmanifest?v=18" />
+<meta name="theme-color" content="#bae6fd" />
+<meta name="description" content="Subtraktionsspiel für Kinder: Fahrstuhl im Haus, Etagen fahren. Deutsch/Englisch, offline." />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Subtraktion" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=18" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=18" />
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; min-height: 100vh; min-height: 100dvh; font-family: system-ui, sans-serif;
+    background: linear-gradient(to bottom, #bae6fd, #c7d2fe);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 16px 16px 80px; user-select: none;
+  }
+  #topbar {
+    position: absolute; top: 12px; left: 12px; right: 12px;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  }
+  #einstellungen { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1; }
+  #topbar button, #spiele button {
+    border: none; background: rgba(255,255,255,.7); padding: 8px 16px;
+    border-radius: 999px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.1);
+    font-weight: 600; color: #64748b; white-space: nowrap;
+  }
+  #spiele {
+    position: fixed; bottom: 12px; left: 12px; right: 12px;
+    display: flex; justify-content: center; gap: 8px;
+  }
+  #spiele button.aktiv { background: #fbbf24; color: #fff; cursor: default; }
+  #levelInfo { margin-left: auto; font-weight: 600; color: #64748b; }
+  #sterne { display: flex; gap: 6px; font-size: 28px; margin-bottom: 4px; }
+  #sterne .stern { opacity: .3; filter: grayscale(1); }
+  #sterne .stern.voll { opacity: 1; filter: none; animation: pop .3s ease-out; }
+  #zaehler { font-size: 14px; font-weight: 600; color: #64748b; margin-bottom: 8px; }
+  #aufgabe {
+    font-size: clamp(30px, 9vw, 48px); font-weight: 800; color: #1e293b;
+    cursor: pointer; margin-bottom: 6px;
+  }
+  #eingabe {
+    min-width: clamp(90px, 28vw, 150px); min-height: clamp(44px, 12vw, 64px); padding: 0 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(26px, 8vw, 40px); font-weight: 800; color: #1e293b;
+    background: rgba(255,255,255,.6); border: 4px solid #fff; border-radius: clamp(10px, 3vw, 16px);
+    margin-bottom: 12px;
+  }
+  #eingabe.gruen { background: #34d399; color: #fff; border-color: #10b981; }
+  #eingabe.falsch { animation: shake .3s ease-in-out; }
+  /* Haus mit Fahrstuhlschacht */
+  #hausWrap {
+    --sw: clamp(52px, 15vw, 76px);
+    position: relative; width: min(440px, 100%);
+    height: clamp(220px, 38vh, 340px); margin-bottom: 14px;
+  }
+  #haus {
+    position: absolute; left: 0; top: 0; bottom: 0; right: calc(var(--sw) + 8px);
+    display: flex; flex-direction: column;
+    border: 3px solid #b45309; border-radius: 12px; overflow: hidden; background: #fff7ed;
+  }
+  .etage {
+    flex: 1; display: flex; align-items: center; padding: 0 8px;
+    border-bottom: 1px solid #fed7aa; font-weight: 800; color: #9a3412;
+  }
+  .etage:last-child { border-bottom: none; }
+  .etage .nr { min-width: 2.2ch; }
+  .etage.ziel { animation: blink .7s ease-in-out infinite; }
+  @keyframes blink { 0%,100% { background: #fde68a; } 50% { background: #fff7ed; } }
+  #schacht {
+    position: absolute; right: 0; top: 0; bottom: 0; width: var(--sw);
+    border: 3px solid #b45309; border-radius: 12px; background: #e2e8f0;
+  }
+  #fahrstuhl {
+    position: absolute; top: 0; left: calc(100% - var(--sw) + 4px); width: calc(var(--sw) - 8px);
+    height: calc(100% / 9); display: flex; align-items: center; justify-content: center;
+    font-size: clamp(18px, 5vw, 26px); background: #fbbf24; border: 3px solid #d97706;
+    border-radius: 10px; transition: top .25s linear;
+  }
+  #figur {
+    position: absolute; top: 0; left: 40%; font-size: clamp(20px, 6vw, 30px);
+    transition: top .25s linear, left .3s ease; z-index: 5; pointer-events: none;
+  }
+  #tasten {
+    display: grid; grid-template-columns: repeat(3, clamp(60px, 20vw, 92px));
+    gap: clamp(8px, 2vw, 12px); justify-content: center;
+  }
+  .taste {
+    height: clamp(48px, 13vw, 68px); font-size: clamp(20px, 6vw, 28px); font-weight: 700; color: #fff;
+    background: #fbbf24; border: none; border-bottom: 8px solid #d97706;
+    border-radius: clamp(10px, 3vw, 16px); cursor: pointer;
+    box-shadow: 0 8px 16px rgba(0,0,0,.12); transition: all .1s;
+  }
+  .taste:active { border-bottom-width: 4px; transform: translateY(4px); }
+  .taste.del { background: #f87171; border-bottom-color: #b91c1c; }
+  .taste.enter { background: #4ade80; border-bottom-color: #15803d; }
+  .konfetti { position: fixed; top: -40px; z-index: 2000; pointer-events: none; animation: fallen linear forwards; }
+  .konfetti.explosion { animation-name: explosion; animation-timing-function: cubic-bezier(.17,.67,.35,1); }
+  @keyframes explosion {
+    0% { transform: translate(0,0) rotate(0deg) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(.5); opacity: 0; }
+  }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  @keyframes pop { 0%{transform:scale(.5);opacity:0} 100%{transform:scale(1);opacity:1} }
+  @keyframes fallen { to { transform: translateY(110vh) rotate(360deg); } }
+  @media (max-width: 380px) {
+    #zaehler { display: none; }
+    #topbar button, #spiele button { padding: 6px 10px; font-size: 13px; }
+  }
+  /* Landscape: kompakter. */
+  @media (orientation: landscape) and (max-height: 520px) {
+    body { padding: 44px 12px 64px; justify-content: flex-start; }
+    #topbar { top: 6px; left: 8px; right: 8px; gap: 6px; }
+    #spiele { bottom: 6px; }
+    #topbar button, #spiele button { padding: 5px 12px; font-size: 13px; }
+    #sterne { font-size: 20px; margin-bottom: 2px; }
+    #zaehler { display: none; }
+    #aufgabe { font-size: clamp(24px, 9vh, 36px); margin-bottom: 4px; }
+    #eingabe { min-height: clamp(36px, 10vh, 52px); font-size: clamp(20px, 7vh, 30px); margin-bottom: 8px; }
+    #hausWrap { height: clamp(150px, 52vh, 300px); margin-bottom: 8px; }
+    #tasten { grid-template-columns: repeat(3, clamp(52px, 14vh, 76px)); gap: 8px; }
+    .taste { height: clamp(36px, 11vh, 56px); font-size: clamp(16px, 5vh, 24px); border-bottom-width: 6px; }
+  }
+</style>
+</head>
+<body>
+  <div id="topbar">
+    <div id="einstellungen">
+      <button id="sprachBtn"></button>
+      <div id="levelInfo"></div>
+    </div>
+  </div>
+  <div id="sterne"></div>
+  <div id="zaehler"></div>
+  <div id="aufgabe"></div>
+  <div id="eingabe"></div>
+  <div id="hausWrap">
+    <div id="haus"></div>
+    <div id="schacht"></div>
+    <div id="fahrstuhl">🛗</div>
+    <div id="figur">🧍</div>
+  </div>
+  <div id="tasten"></div>
+  <div id="spiele"></div>
+
+<script src="./shared.js?v=18"></script>
+<script src="./spiele.js?v=18"></script>
+<script>
+"use strict";
+
+// Subtraktion als Fahrstuhl-Spiel: Haus mit Etagen 5 (oben) bis -3 (Keller).
+const ETAGEN_OBEN = 5, ETAGEN_UNTEN = -3, ANZAHL = 9;
+const MAX_STUFE = 8; // maximale Fahrtweite
+
+const UIP = {
+  de: {
+    titel: "Subtraktion",
+    sprachBtn: "DE → EN",
+    stufe: "Stufe",
+    minus: " minus ",
+    plus: " plus ",
+    lob: "Super!"
+  },
+  en: {
+    titel: "Subtraction",
+    sprachBtn: "EN → DE",
+    stufe: "Level",
+    minus: " minus ",
+    plus: " plus ",
+    lob: "Great!"
+  }
+};
+
+// ---------- Zustand ----------
+// stufe = maximale Fahrtweite (1..8). Start 2, steigt/faellt mit dem Erfolg.
+let stufe = 2;
+try {
+  const s = parseInt(localStorage.getItem("subtraktion-stufe") || "2", 10);
+  if (s >= 1 && s <= MAX_STUFE) stufe = s;
+} catch (e) {}
+
+let a = 0, b = 0, letzte = null, eingabe = "", streak = 0, falschStreak = 0, gesperrt = false;
+
+const aufgabeEl = document.getElementById("aufgabe");
+const eingabeEl = document.getElementById("eingabe");
+const hausEl = document.getElementById("haus");
+const fahrstuhlEl = document.getElementById("fahrstuhl");
+const figurEl = document.getElementById("figur");
+const tastenEl = document.getElementById("tasten");
+const sprachBtn = document.getElementById("sprachBtn");
+const levelInfo = document.getElementById("levelInfo");
+
+const LINKS_ETAGE = "40%";
+const LINKS_FAHRSTUHL = "calc(100% - var(--sw) + 8px)";
+
+// Prozentuale Top-Position einer Etage im Haus (Etage 5 oben = 0%).
+function topFor(f) { return ((ETAGEN_OBEN - f) * 100 / ANZAHL) + "%"; }
+
+function stufeSpeichern() {
+  try { localStorage.setItem("subtraktion-stufe", String(stufe)); } catch (e) {}
+}
+
+// TTS-Text der Aufgabe: "drei minus null" / "minus one plus two".
+function aufgabeText() {
+  return zahlWort(a) + (b < a ? UIP[sprache].minus : UIP[sprache].plus) + zahlWort(b);
+}
+
+// ---------- Aufgabe ----------
+function neueAufgabe() {
+  let d, dir, nb;
+  do {
+    a = ETAGEN_UNTEN + Math.floor(Math.random() * ANZAHL);
+    d = 1 + Math.floor(Math.random() * stufe);
+    dir = Math.random() < 0.5 ? -1 : 1;
+    nb = a + dir * d;
+  } while (nb < ETAGEN_UNTEN || nb > ETAGEN_OBEN || (letzte && letzte.a === a && letzte.b === nb));
+  b = nb;
+  letzte = { a, b };
+  eingabe = ""; gesperrt = false;
+  render();
+  sprich(aufgabeText());
+}
+
+// ---------- Eingabe ----------
+function tippe(z) {
+  if (gesperrt || eingabe.length >= 2) return;
+  eingabe += z;
+  render();
+}
+
+function del() {
+  if (gesperrt) return;
+  eingabe = eingabe.slice(0, -1);
+  render();
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// Animation: Figur in den Fahrstuhl, etagenweise fahren, aussteigen.
+async function fahre() {
+  figurEl.style.left = LINKS_FAHRSTUHL;          // 1. in den Wagen
+  await sleep(320);
+  const step = b > a ? 1 : -1;                     // 2. etagenweise fahren
+  for (let f = a + step; ; f += step) {
+    fahrstuhlEl.style.top = topFor(f);
+    figurEl.style.top = topFor(f);
+    if (f === b) break;
+    await sleep(260);
+  }
+  await sleep(200);
+  figurEl.style.left = LINKS_ETAGE;                // 3. aussteigen
+  a = b;
+  await sleep(320);
+}
+
+function enter() {
+  if (gesperrt || eingabe === "") return;
+  const distanz = Math.abs(a - b);
+  if (parseInt(eingabe, 10) === distanz) {
+    gesperrt = true;
+    streak++; falschStreak = 0;
+    if (streak >= 3 && stufe < MAX_STUFE) { stufe++; streak = 0; stufeSpeichern(); }
+    eingabeEl.classList.add("gruen");
+    if (sternGewinnen()) {
+      if (sterneGesamt % 5 === 0) { explosion(50, aufgabeEl); konfetti(10); }
+      else konfetti(8);
+    }
+    sprich(zahlWort(distanz) + "! " + UIP[sprache].lob);
+    fahre().then(() => setTimeout(neueAufgabe, 900));
+  } else {
+    // Falsch: schütteln, Eingabe bleibt zum Korrigieren stehen (kein Auto-Clear).
+    falschStreak++; streak = 0;
+    if (falschStreak >= 2 && stufe > 1) { stufe--; falschStreak = 0; stufeSpeichern(); }
+    eingabeEl.classList.add("falsch");
+    setTimeout(() => { eingabeEl.classList.remove("falsch"); gesperrt = false; }, 500);
+    render();
+  }
+}
+
+// ---------- Rendern ----------
+function render() {
+  const t = UIP[sprache];
+  document.title = t.titel;
+  aufgabeEl.textContent = a + " " + (b < a ? "-" : "+") + " _ = " + b;
+  eingabeEl.textContent = eingabe === "" ? "?" : eingabe;
+  hausEl.innerHTML = "";
+  for (let f = ETAGEN_OBEN; f >= ETAGEN_UNTEN; f--) {
+    const e = document.createElement("div");
+    e.className = "etage" + (f === b ? " ziel" : "");
+    e.dataset.f = f;
+    const nr = document.createElement("span");
+    nr.className = "nr";
+    nr.textContent = f;
+    e.appendChild(nr);
+    hausEl.appendChild(e);
+  }
+  figurEl.style.top = topFor(a);
+  figurEl.style.left = LINKS_ETAGE;
+  fahrstuhlEl.style.top = topFor(a);
+  tastenEl.innerHTML = "";
+  ["1","2","3","4","5","6","7","8","9","⌫","0","✓"].forEach(k => {
+    const kb = document.createElement("button");
+    kb.className = "taste" + (k === "⌫" ? " del" : k === "✓" ? " enter" : "");
+    kb.textContent = k;
+    kb.onclick = () => { if (k === "⌫") del(); else if (k === "✓") enter(); else tippe(k); };
+    tastenEl.appendChild(kb);
+  });
+  sprachBtn.textContent = t.sprachBtn;
+  renderSpiele();
+  levelInfo.textContent = t.stufe + " " + stufe + " / " + MAX_STUFE;
+}
+
+aufgabeEl.onclick = () => sprich(aufgabeText());
+
+sprachBtn.onclick = () => {
+  setSprache(sprache === "de" ? "en" : "de");
+  render();
+  sprich(aufgabeText());
+};
+
+// ---------- Start ----------
+setSprache(sprache); // setzt <html lang>
+initSterneReset();
+renderSterne();
+neueAufgabe();
+
+// PWA: Service Worker registrieren (offline, installierbar).
+if ("serviceWorker" in navigator) {
+  // updateViaCache "none": sw.js bei jedem Laden frisch vom Server holen.
+  window.addEventListener("load", () =>
+    navigator.serviceWorker.register("./sw.js?v=" + VERSION, { updateViaCache: "none" }));
+}
+</script>
+</body>
+</html>

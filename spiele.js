@@ -7,7 +7,8 @@ const SPIELE = [
   { id: "home", href: "./index.html", label: "🏠" },
   { id: "silben", href: "./silben.html", label: "🧩" },
   { id: "1x1", href: "./1x1.html", label: "1×1" },
-  { id: "1plus1", href: "./1plus1.html", label: "1+1" }
+  { id: "1plus1", href: "./1plus1.html", label: "1+1" },
+  { id: "sub", href: "./subtraktion.html", label: "➖" }
 ];
 
 const SPIELE_UI = {
@@ -20,6 +21,7 @@ function aktuellesSpiel() {
   if (p === "silben.html") return "silben";
   if (p === "1x1.html") return "1x1";
   if (p === "1plus1.html") return "1plus1";
+  if (p === "subtraktion.html") return "sub";
   return "home"; // index.html = Startseite
 }
 

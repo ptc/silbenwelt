@@ -5,6 +5,7 @@ Browserbasierte Lernspiele (PWA) für Kinder ab etwa 6 Jahren — komplett lokal
 - **Silben** (`silben.html`): Das Kind baut aus Silben-Kacheln das Wort zusammen, das zum angezeigten Bild passt.
 - **1×1** (`1x1.html`): Malaufgaben, adaptiv von kleinen Zahlen bis 10×10.
 - **1+1** (`1plus1.html`): Additionsaufgaben, adaptiv bis 10+10.
+- **Subtraktion** (`subtraktion.html`, Plan in `docs/subtraktion-plan.md`): Fahrstuhl im Haus (5 OG + EG + 3 Keller, Etagen 5 bis −3). Ziel-Etage blinkt, Aufgabe als Gleichung mit Lücke (`3 - _ = 0` runter, `-1 + _ = 2` hoch); bei richtiger Antwort fährt die Figur animiert etagenweise mit dem Fahrstuhl. Stufe = max. Fahrtweite (Start 2, max 8), adaptiv wie bei den Rechen-Modulen.
 
 ## Starten
 
