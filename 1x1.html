@@ -4,14 +4,14 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>1×1</title>
-<link rel="manifest" href="./manifest.webmanifest?v=29" />
+<link rel="manifest" href="./manifest.webmanifest?v=30" />
 <meta name="theme-color" content="#bae6fd" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="1×1" />
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=29" />
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=29" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=30" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=30" />
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -130,8 +130,8 @@
 
   <div id="spiele"></div>
 
-<script src="./shared.js?v=29"></script>
-<script src="./spiele.js?v=29"></script>
+<script src="./shared.js?v=30"></script>
+<script src="./spiele.js?v=30"></script>
 <script>
 "use strict";
 
@@ -192,6 +192,8 @@ function neueAufgabe() {
   } while (letzte && ((a === letzte.a && b === letzte.b) || (a === letzte.b && b === letzte.a)));
   letzte = { a, b };
   eingabe = ""; gesperrt = false;
+  eingabeEl.classList.remove("gruen");   // Farbe der Voraufgabe zuruecksetzen
+  eingabeEl.classList.remove("falsch");
   render();
   sprich(aufgabeText());
 }
