@@ -36,21 +36,27 @@
   #erfolg { text-align: center; animation: pop .4s ease-out; }
   #erfolg .wort { font-size: 48px; font-weight: 800; color: #059669; margin: 0 0 8px; }
   #erfolg .lob { font-size: 18px; color: #475569; }
-  #modusBtn, #silbenBtn, #levelInfo {
+  #modusBtn, #silbenBtn, #gamiBtn, #levelInfo {
     position: absolute; top: 16px; font-weight: 600; color: #64748b;
   }
-  #modusBtn, #silbenBtn {
+  #modusBtn, #silbenBtn, #gamiBtn {
     border: none; background: rgba(255,255,255,.7); padding: 8px 16px;
     border-radius: 999px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.1);
   }
   #modusBtn { left: 24px; }
   #silbenBtn { left: 50%; transform: translateX(-50%); }
+  #gamiBtn { top: 56px; left: 50%; transform: translateX(-50%); }
   #levelInfo { right: 24px; }
   #sterne { display: flex; gap: 6px; font-size: 28px; margin-bottom: 4px; }
   #sterne .stern { opacity: .3; filter: grayscale(1); }
   #sterne .stern.voll { opacity: 1; filter: none; animation: pop .3s ease-out; }
   #zaehler { font-size: 14px; font-weight: 600; color: #64748b; margin-bottom: 16px; }
   .konfetti { position: fixed; top: -40px; z-index: 2000; pointer-events: none; animation: fallen linear forwards; }
+  .konfetti.explosion { animation-name: explosion; animation-timing-function: cubic-bezier(.17,.67,.35,1); }
+  @keyframes explosion {
+    0% { transform: translate(0,0) rotate(0deg) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(.5); opacity: 0; }
+  }
   .versteckt { display: none; }
   @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
   @keyframes pop { 0%{transform:scale(.5);opacity:0} 100%{transform:scale(1);opacity:1} }
@@ -62,6 +68,7 @@
 <body>
   <button id="modusBtn"></button>
   <button id="silbenBtn"></button>
+  <button id="gamiBtn"></button>
   <div id="levelInfo"></div>
   <div id="sterne"></div>
   <div id="zaehler"></div>
@@ -237,6 +244,12 @@ try {
   if (localStorage.getItem("silbenwelt-nur2") === "1") nurZwei = true;
 } catch (e) {}
 
+// Gamification (Sterne/Konfetti) abschaltbar, default an.
+let gamification = true;
+try {
+  if (localStorage.getItem("silbenwelt-gami") === "0") gamification = false;
+} catch (e) {}
+
 function wortliste() {
   return nurZwei ? WOERTER.filter(w => w.syl.every(s => s.length === 2)) : WOERTER;
 }
@@ -282,7 +295,31 @@ function konfetti(anzahl) {
   }
 }
 
+// Konfetti-Explosion: Partikel starten am Bild und fliegen radial auseinander.
+function explosion(anzahl) {
+  const symbole = ["⭐", "🎉", "🌟", "🎈", "🦄", "💜", "💛", "💚", "🧡", "💙"];
+  const r = bild.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (let i = 0; i < anzahl; i++) {
+    const k = document.createElement("span");
+    k.className = "konfetti explosion";
+    k.textContent = symbole[Math.floor(Math.random() * symbole.length)];
+    const winkel = Math.random() * Math.PI * 2;
+    const dist = 120 + Math.random() * 340;
+    k.style.left = cx + "px";
+    k.style.top = cy + "px";
+    k.style.fontSize = (16 + Math.random() * 26) + "px";
+    k.style.setProperty("--dx", Math.cos(winkel) * dist + "px");
+    k.style.setProperty("--dy", Math.sin(winkel) * dist + "px");
+    k.style.setProperty("--rot", (Math.random() * 720 - 360) + "deg");
+    k.style.animationDuration = (2.2 + Math.random() * 1.2) + "s"; // Zeitlupe
+    document.body.appendChild(k);
+    setTimeout(() => k.remove(), 3800);
+  }
+}
+
 function sternGewinnen() {
+  if (!gamification) return; // Gamification aus: weder zählen noch feiern
   sterneGesamt++;
   const heuteStr = new Date().toISOString().slice(0, 10);
   if (heute.datum !== heuteStr) heute = { datum: heuteStr, n: 0 };
@@ -294,7 +331,8 @@ function sternGewinnen() {
   renderSterne();
   bild.style.animation = "huepf .45s ease-out";
   setTimeout(() => { bild.style.animation = ""; }, 500);
-  konfetti(sterneGesamt % 5 === 0 ? 24 : 8);
+  if (sterneGesamt % 5 === 0) { explosion(60); konfetti(10); }
+  else konfetti(8);
 }
 
 // Long-Press auf die Sternleiste setzt Sterne zurück (Eltern-Kontrolle).
@@ -319,6 +357,7 @@ const kachelnEl = document.getElementById("kacheln");
 const erfolgEl = document.getElementById("erfolg");
 const modusBtn = document.getElementById("modusBtn");
 const silbenBtn = document.getElementById("silbenBtn");
+const gamiBtn = document.getElementById("gamiBtn");
 const levelInfo = document.getElementById("levelInfo");
 
 function darstellen(t) { return modus === "upper" ? t.toUpperCase() : t; }
@@ -381,6 +420,10 @@ function render() {
   }
   modusBtn.textContent = modus === "upper" ? "ABC → Abc" : "Abc → ABC";
   silbenBtn.textContent = nurZwei ? "nur 2 Buchstaben: an" : "nur 2 Buchstaben: aus";
+  gamiBtn.textContent = gamification ? "Sterne: an" : "Sterne: aus";
+  const gamiSichtbar = gamification ? "" : "none";
+  sterneEl.style.display = gamiSichtbar;
+  zaehlerEl.style.display = gamiSichtbar;
   levelInfo.textContent = "Wort " + (level + 1) + " / " + wortliste().length;
 }
 
@@ -498,6 +541,12 @@ silbenBtn.onclick = () => {
   try { localStorage.setItem("silbenwelt-nur2", nurZwei ? "1" : "0"); } catch (e) {}
   level = Math.floor(Math.random() * wortliste().length);
   ladeLevel(level);
+};
+
+gamiBtn.onclick = () => {
+  gamification = !gamification;
+  try { localStorage.setItem("silbenwelt-gami", gamification ? "1" : "0"); } catch (e) {}
+  render();
 };
 
 renderSterne();
