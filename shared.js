@@ -4,7 +4,7 @@
 
 // Deploy-Versionsnummer: muss identisch sein mit der Cache-Version in sw.js
 // (silbenwelt-vN) und den ?v=N-Querystrings in allen HTML-Dateien.
-const VERSION = "39";
+const VERSION = "40";
 
 // ---------- Sprache ----------
 // "de" oder "en". Wird in localStorage geteilt, damit alle Module mitziehen.
