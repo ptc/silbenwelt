@@ -4,15 +4,15 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Subtraktion</title>
-<link rel="manifest" href="./manifest.webmanifest?v=34" />
+<link rel="manifest" href="./manifest.webmanifest?v=35" />
 <meta name="theme-color" content="#bae6fd" />
 <meta name="description" content="Subtraktionsspiel für Kinder: Fahrstuhl im Haus, Etagen fahren. Deutsch/Englisch, offline." />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Subtraktion" />
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=34" />
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=34" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=35" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=35" />
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -54,7 +54,7 @@
     background: rgba(255,255,255,.75); border: 4px solid #fff; border-radius: .35em;
   }
   #eingabe.gruen, #zeichen.gruen { background: #34d399; color: #fff; border-color: #10b981; }
-  #eingabe.falsch, #zeichen.falsch { animation: shake .3s ease-in-out; }
+  #eingabe.falsch, #zeichen.falsch { animation: shake .3s ease-in-out; background: #f87171; color: #fff; border-color: #b91c1c; }
   /* Haus mit Fahrstuhlschacht */
   #hausWrap {
     --sw: clamp(52px, 15vw, 76px);
@@ -159,6 +159,7 @@
   <div id="topbar">
     <div id="einstellungen">
       <button id="sprachBtn"></button>
+      <button id="muteBtn"></button>
       <button id="gamiBtn"></button>
       <button id="modusBtn"></button>
       <div id="levelInfo"></div>
@@ -178,8 +179,8 @@
   <div id="tasten"></div>
   <div id="spiele"></div>
 
-<script src="./shared.js?v=34"></script>
-<script src="./spiele.js?v=34"></script>
+<script src="./shared.js?v=35"></script>
+<script src="./spiele.js?v=35"></script>
 <script>
 "use strict";
 
@@ -193,6 +194,7 @@ const UIP = {
     sprachBtn: "DE → EN",
     gamiAn: "Sterne: an", gamiAus: "Sterne: aus",
     modusEinfach: "Modus: einfach", modusAdvanced: "Modus: fortgeschritten",
+    falschText: "Leider falsch. Versuch es noch einmal!",
     stufe: "Stufe",
     minus: " minus ",
     plus: " plus ",
@@ -203,6 +205,7 @@ const UIP = {
     sprachBtn: "EN → DE",
     gamiAn: "Stars: on", gamiAus: "Stars: off",
     modusEinfach: "Mode: easy", modusAdvanced: "Mode: advanced",
+    falschText: "Oh no, that's wrong. Try again!",
     stufe: "Level",
     minus: " minus ",
     plus: " plus ",
@@ -236,6 +239,8 @@ const fahrstuhlEl = document.getElementById("fahrstuhl");
 const figurEl = document.getElementById("figur");
 const tastenEl = document.getElementById("tasten");
 const sprachBtn = document.getElementById("sprachBtn");
+const muteBtn = document.getElementById("muteBtn");
+muteBtn.onclick = () => { toggleMute(); render(); };
 const gamiBtn = document.getElementById("gamiBtn");
 const modusBtn = document.getElementById("modusBtn");
 const levelInfo = document.getElementById("levelInfo");
@@ -390,7 +395,9 @@ function enter() {
     falschStreak++; streak = 0;
     if (falschStreak >= 2 && stufe > 1) { stufe--; falschStreak = 0; stufeSpeichern(); }
     eingabeEl.classList.add("falsch");
-    setTimeout(() => { eingabeEl.classList.remove("falsch"); }, 500);
+    if (modus === "advanced") zeichenEl.classList.add("falsch");
+    setTimeout(() => { eingabeEl.classList.remove("falsch"); zeichenEl.classList.remove("falsch"); }, 500);
+    sprich(UIP[sprache].falschText);
     const d = parseInt(eingabe, 10);
     let dir = b < a ? -1 : 1;
     if (modus === "advanced" && zeichen !== "" && zeichen !== richtigesZeichen) dir = -dir;
@@ -456,6 +463,7 @@ function render() {
     tastenEl.appendChild(kb);
   });
   sprachBtn.textContent = t.sprachBtn;
+  muteBtn.textContent = muteLabel();
   gamiBtn.textContent = gamification ? t.gamiAn : t.gamiAus;
   modusBtn.textContent = modus === "advanced" ? t.modusAdvanced : t.modusEinfach;
   renderSpiele();

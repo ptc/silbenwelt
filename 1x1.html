@@ -4,14 +4,14 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>1×1</title>
-<link rel="manifest" href="./manifest.webmanifest?v=34" />
+<link rel="manifest" href="./manifest.webmanifest?v=35" />
 <meta name="theme-color" content="#bae6fd" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="1×1" />
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=34" />
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=34" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=35" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=35" />
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -118,6 +118,7 @@
   <div id="topbar">
     <div id="einstellungen">
       <button id="sprachBtn"></button>
+      <button id="muteBtn"></button>
       <button id="zugBtn"></button>
       <button id="gamiBtn"></button>
       <div id="levelInfo"></div>
@@ -131,8 +132,8 @@
 
   <div id="spiele"></div>
 
-<script src="./shared.js?v=34"></script>
-<script src="./spiele.js?v=34"></script>
+<script src="./shared.js?v=35"></script>
+<script src="./spiele.js?v=35"></script>
 <script>
 "use strict";
 
@@ -178,6 +179,8 @@ const eingabeEl = document.getElementById("eingabe");
 const zugEl = document.getElementById("zug");
 const tastenEl = document.getElementById("tasten");
 const sprachBtn = document.getElementById("sprachBtn");
+const muteBtn = document.getElementById("muteBtn");
+muteBtn.onclick = () => { toggleMute(); render(); };
 const zugBtn = document.getElementById("zugBtn");
 const gamiBtn = document.getElementById("gamiBtn");
 const levelInfo = document.getElementById("levelInfo");
@@ -281,6 +284,7 @@ function render() {
     tastenEl.appendChild(kb);
   });
   sprachBtn.textContent = t.sprachBtn;
+  muteBtn.textContent = muteLabel();
   gamiBtn.textContent = gamification ? t.gamiAn : t.gamiAus;
   zugBtn.textContent = zugSichtbar ? t.zugAn : t.zugAus;
   renderSpiele();

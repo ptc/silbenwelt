@@ -4,7 +4,7 @@
 
 // Deploy-Versionsnummer: muss identisch sein mit der Cache-Version in sw.js
 // (silbenwelt-vN) und den ?v=N-Querystrings in allen HTML-Dateien.
-const VERSION = "34";
+const VERSION = "35";
 
 // ---------- Sprache ----------
 // "de" oder "en". Wird in localStorage geteilt, damit alle Module mitziehen.
@@ -21,11 +21,25 @@ function setSprache(s) {
 }
 
 // ---------- Sprachausgabe ----------
+// Stumm-Modus (Mute) fuer TTS, systemweit in localStorage geteilt.
+let stumm = false;
+try {
+  if (localStorage.getItem("silbenwelt-stumm") === "1") stumm = true;
+} catch (e) {}
+
+function toggleMute() {
+  stumm = !stumm;
+  try { localStorage.setItem("silbenwelt-stumm", stumm ? "1" : "0"); } catch (e) {}
+}
+
+function muteLabel() { return stumm ? UI[sprache].tonAus : UI[sprache].tonAn; }
+
 // Kleinschreiben: einzelne Großbuchstaben würden sonst als
 // Buchstabennamen vorgelesen.
 function aussprechbar(t) { return t.toLowerCase(); }
 
 function sprich(text) {
+  if (stumm) return;
   if (!("speechSynthesis" in window)) return;
   const u = new SpeechSynthesisUtterance(aussprechbar(text));
   u.lang = sprache === "de" ? "de-DE" : "en-US";
@@ -61,8 +75,8 @@ function zahlWort(n) {
 
 // ---------- UI-Basistexte (Module ergaenzen eigene Keys in UIP) ----------
 const UI = {
-  de: { zaehler: (g, h) => "⭐ gesamt: " + g + " · heute gelöst: " + h },
-  en: { zaehler: (g, h) => "⭐ total: " + g + " · solved today: " + h }
+  de: { zaehler: (g, h) => "⭐ gesamt: " + g + " · heute gelöst: " + h, tonAn: "🔊 Ton an", tonAus: "🔇 stumm" },
+  en: { zaehler: (g, h) => "⭐ total: " + g + " · solved today: " + h, tonAn: "🔊 sound on", tonAus: "🔇 muted" }
 };
 
 // ---------- Sterne & Konfetti ----------
