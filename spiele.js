@@ -8,7 +8,7 @@ const SPIELE = [
   { id: "silben", href: "./silben.html", label: "🧩" },
   { id: "1x1", href: "./1x1.html", label: "1×1" },
   { id: "1plus1", href: "./1plus1.html", label: "1+1" },
-  { id: "sub", href: "./subtraktion.html", label: "➖" }
+  { id: "sub", href: "./subtraktion.html", label: "1-1" }
 ];
 
 const SPIELE_UI = {
