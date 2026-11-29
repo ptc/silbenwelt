@@ -1,0 +1,80 @@
+# Plan: neues Spielmodul „Subtraktion“ (`subtraktion.html`)
+
+Fahrstuhl-Spiel im Haus: 5 Obergeschosse + Erdgeschoss + 3 Keller = Etagen
+**5 … 0 … -3** (9 Ebenen). Eine Figur steht auf einer Etage, die Ziel-Etage
+blinkt. Das Kind tippt auf dem Zahlenfeld, wie viele Etagen zu fahren sind.
+
+## Spielablauf
+
+- Aufgabe als Gleichung mit Lücke: **Runterfahrt** als Subtraktion `3 - _ = 0`,
+  **Hochfahrt** als Addition mit negativer Startzahl `-1 + _ = 2`
+  (RICHTUNG bestimmt das Rechenzeichen, Etagen sind durchnummeriert).
+- Eingabe wie in 1×1/1+1: Onscreen-Tastatur 0–9, ⌫ (rot), ✓ (grün), eigenes
+  Eingabefeld; max. 2 Stellen (max. Fahrtweite ist 8).
+- **Richtig (✓):** Figur läuft in den Fahrstuhl, der fährt etagenweise hoch/runter
+  (jede Etage einzeln, ~250 ms), Figur steigt in der blinkenden Ziel-Etage aus.
+  Dann Stern + Konfetti + TTS (Ergebnis + Lob), nächste Aufgabe.
+- **Falsch:** Eingabefeld schüttelt, Eingabe bleibt zum Korrigieren stehen.
+- Tippen auf die Aufgabe liest sie vor.
+
+## Haus-Visualisierung (CSS/DOM, keine Bilder)
+
+- Links das Haus: 9 Etagen-Zeilen (Etage 5 oben bis -3 unten), jede mit
+  Etagen-Nummer; Ziel-Etage blinkt (CSS-Puls, Klasse `.ziel`).
+- Rechts der Fahrstuhlschacht: Wagen (🛗 oder CSS-Box) und Figur (🧍) absolut
+  positioniert; Position über Etage: `top = (5 - etage) * etagenHoehe`.
+- Animation per CSS-`transition` auf `top`/`left`, etagenweise mit setTimeout-Kette:
+  1. Figur → in den Wagen (horizontal), 2. Wagen+Figur fahren jede Etage einzeln,
+  3. Figur → raus auf die Ziel-Etage.
+
+## Adaptive Schwierigkeit (wie 1×1/1+1)
+
+- `subtraktion-stufe` = maximale Fahrtweite (1..8), Start **2**, persistiert.
+- 3 richtige in Folge → Stufe +1; 2 falsche in Folge → Stufe −1 (min 1).
+- Aufgabe: Start `a` ∈ [-3, 5], Weite `d` ∈ [1, stufe], Richtung zufällig,
+  Ziel `b = a ∓ d` nur wenn b ∈ [-3, 5]; nie dieselbe Aufgabe zweimal direkt.
+
+## TTS
+
+- `zahlWort()` in `shared.js` muss **negative Zahlen** können („minus eins“ /
+  „minus one“) — sonst undefined. Änderung: Vorzeichen in `zahlWort()` abfangen.
+- Aufgabe vorlesen: z. B. „drei minus null“ / „minus one plus two“ (Rechenzeichen
+  je nach Richtung); Ergebnis: „drei!“ + Lob.
+
+## Dateien
+
+| Datei | Änderung |
+|---|---|
+| `subtraktion.html` | neu, gleicher PWA-Shell; `shared.js` + `spiele.js`, `renderSpiele()` in `render()` |
+| `spiele.js` | `SPIELE` += `{ id: "sub", href: "./subtraktion.html", label: "➖" }`; `aktuellesSpiel()` erkennt `subtraktion.html` |
+| `index.html` | Hub: `AUSWAHL` += `{ symbol: "➖", href: "./subtraktion.html" }` + `UIP.games`-Eintrag (de „Minus“ / „Etagen fahren“, en „Subtraction“ / „Elevator ride“) |
+| `shared.js` | `zahlWort()` mit Vorzeichen |
+| `sw.js` | ASSETS += `./subtraktion.html`, Cache-Version +1, `VERSION` in `shared.js` und `?v=` in allen HTML synchron bumpen |
+| `README.md`, `AGENTS.md` | Modul aufnehmen |
+| `docs/subtraktion-plan.md` | dieser Plan |
+
+## Layout
+
+- Oben `#topbar`/`#einstellungen` (Sprache, LevelInfo „Stufe x / 8“), unten feste
+  `#spiele`-Leiste, dazwischen: Aufgabe + Eingabefeld, Haus mit Schacht, Tastatur.
+- Portrait: Spalte (kompakte Etagenhöhen via clamp/vh); Landscape: Haus links,
+  Steuerung rechts (Media-Query wie bei den anderen Modulen).
+
+## Mehrsprachigkeit
+
+- `UIP = { de: { titel: "Subtraktion", stufe: "Stufe", minus: " minus ", plus: " plus ", lob: "Super!" }, en: { titel: "Subtraction", … } }` in `subtraktion.html`; sprachautomatig über `silbenwelt-sprache`.
+
+## Validierung
+
+- `node --check`, CSS-Klammern, Smoke-Test mit gestubbtem DOM: Etagen 5..-3
+  gerendert, Ziel blinkt, Aufgabe „3 - _ = 0“ bei a=3,b=0 bzw. „-1 + _ = 2“ bei
+  a=-1,b=2, richtige Antwort → Animation + Stern + stufe hoch nach 3 richtigen,
+  falsche → Shake, EN-Wechsel, Navigation in `spiele.js`/Hub.
+- Manuell: 10×10-analog — weiteste Fahrt (5 → -3 = 8) animiert sauber.
+
+## Offene Entscheidungen (Default)
+
+1. Rechenzeichen richtungsabhängig (runter = minus, hoch = plus) — so wie im
+   Beispiel des Benutzers; keine negativen Ergebnisse.
+2. Haus immer sichtbar (keine extra Hilfe nötig); Stufe = max. Fahrtweite.
+3. Figur 🧍, Wagen 🛗; Animation etagenweise (jede Etage ~250 ms).
