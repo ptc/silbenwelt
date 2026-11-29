@@ -36,13 +36,15 @@
   #erfolg { text-align: center; animation: pop .4s ease-out; }
   #erfolg .wort { font-size: 48px; font-weight: 800; color: #059669; margin: 0 0 8px; }
   #erfolg .lob { font-size: 18px; color: #475569; }
-  #modusBtn, #levelInfo {
+  #modusBtn, #silbenBtn, #levelInfo {
     position: absolute; top: 16px; font-weight: 600; color: #64748b;
   }
-  #modusBtn {
-    left: 24px; border: none; background: rgba(255,255,255,.7); padding: 8px 16px;
+  #modusBtn, #silbenBtn {
+    border: none; background: rgba(255,255,255,.7); padding: 8px 16px;
     border-radius: 999px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.1);
   }
+  #modusBtn { left: 24px; }
+  #silbenBtn { left: 50%; transform: translateX(-50%); }
   #levelInfo { right: 24px; }
   .versteckt { display: none; }
   @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
@@ -52,6 +54,7 @@
 </head>
 <body>
   <button id="modusBtn"></button>
+  <button id="silbenBtn"></button>
   <div id="levelInfo"></div>
   <div id="bild"></div>
   <div id="slots"></div>
@@ -167,6 +170,31 @@ const WOERTER = [
   { emoji:"🐉", word:"Drache", syl:["Dra","che"] },
   { emoji:"🦸", word:"Superheld", syl:["Su","per","held"] },
   { emoji:"🤖", word:"Roboter", syl:["Ro","bo","ter"] },
+  // Wörter mit nur 2-Buchstaben-Silben (für den Modus "nur 2 Buchstaben"):
+  { emoji:"👃", word:"Nase", syl:["Na","se"] },
+  { emoji:"🌹", word:"Rose", syl:["Ro","se"] },
+  { emoji:"👖", word:"Hose", syl:["Ho","se"] },
+  { emoji:"🥫", word:"Dose", syl:["Do","se"] },
+  { emoji:"🏺", word:"Vase", syl:["Va","se"] },
+  { emoji:"🧀", word:"Käse", syl:["Kä","se"] },
+  { emoji:"😠", word:"böse", syl:["bö","se"] },
+  { emoji:"🕊️", word:"Möwe", syl:["Mö","we"] },
+  { emoji:"🐦", word:"Rabe", syl:["Ra","be"] },
+  { emoji:"👁️", word:"Auge", syl:["Au","ge"] },
+  { emoji:"🦆", word:"Ente", syl:["En","te"] },
+  { emoji:"🦃", word:"Pute", syl:["Pu","te"] },
+  { emoji:"🚕", word:"Taxi", syl:["Ta","xi"] },
+  { emoji:"🛋️", word:"Sofa", syl:["So","fa"] },
+  { emoji:"🏷️", word:"Logo", syl:["Lo","go"] },
+  { emoji:"📝", word:"Note", syl:["No","te"] },
+  { emoji:"🚶", word:"Bote", syl:["Bo","te"] },
+  { emoji:"🏁", word:"Ende", syl:["En","de"] },
+  { emoji:"👩", word:"Mama", syl:["Ma","ma"] },
+  { emoji:"👨", word:"Papa", syl:["Pa","pa"] },
+  { emoji:"👶", word:"Baby", syl:["Ba","by"] },
+  { emoji:"🦤", word:"Dodo", syl:["Do","do"] },
+  { emoji:"🥚", word:"Ei", syl:["Ei"] },
+  { emoji:"🥝", word:"Kiwi", syl:["Ki","wi"] },
 ];
 
 // Falsche Silben als Ablenker.
@@ -193,11 +221,23 @@ try {
   if (localStorage.getItem("silbenwelt-modus") === "normal") modus = "normal";
 } catch (e) {}
 
+// Modus "nur 2 Buchstaben": nur Wörter, deren Silben alle genau 2 Buchstaben
+// haben (z. B. Kamel, Kanu, Apfel, Rakete).
+let nurZwei = false;
+try {
+  if (localStorage.getItem("silbenwelt-nur2") === "1") nurZwei = true;
+} catch (e) {}
+
+function wortliste() {
+  return nurZwei ? WOERTER.filter(w => w.syl.every(s => s.length === 2)) : WOERTER;
+}
+
 const bild = document.getElementById("bild");
 const slotsEl = document.getElementById("slots");
 const kachelnEl = document.getElementById("kacheln");
 const erfolgEl = document.getElementById("erfolg");
 const modusBtn = document.getElementById("modusBtn");
+const silbenBtn = document.getElementById("silbenBtn");
 const levelInfo = document.getElementById("levelInfo");
 
 function darstellen(t) { return modus === "upper" ? t.toUpperCase() : t; }
@@ -205,7 +245,7 @@ function darstellen(t) { return modus === "upper" ? t.toUpperCase() : t; }
 function mische(arr) { return arr.slice().sort(() => Math.random() - 0.5); }
 
 function ladeLevel(idx) {
-  const w = WOERTER[idx];
+  const w = wortliste()[idx];
   // Kacheln: korrekte Silben plus Ablenker, gemischt.
   const pool = w.syl.slice();
   const ablenker = mische(ABLENKER);
@@ -221,13 +261,14 @@ function ladeLevel(idx) {
 
 function naechstesWort() {
   let next;
-  do { next = Math.floor(Math.random() * WOERTER.length); } while (next === level);
+  const L = wortliste();
+  do { next = Math.floor(Math.random() * L.length); } while (next === level);
   level = next;
   ladeLevel(level);
 }
 
 function render() {
-  const w = WOERTER[level];
+  const w = wortliste()[level];
   bild.textContent = w.emoji;
   slotsEl.innerHTML = "";
   w.syl.forEach((syl, i) => {
@@ -258,17 +299,19 @@ function render() {
       '<div class="lob">Super gelesen!</div>';
   }
   modusBtn.textContent = modus === "upper" ? "ABC → Abc" : "Abc → ABC";
-  levelInfo.textContent = "Wort " + (level + 1) + " / " + WOERTER.length;
+  silbenBtn.textContent = nurZwei ? "nur 2 Buchstaben: an" : "nur 2 Buchstaben: aus";
+  levelInfo.textContent = "Wort " + (level + 1) + " / " + wortliste().length;
 }
 
 // Silbe in den nächsten freien Slot einsetzen (oder falsch schütteln).
 function platziere(idx, syl, el) {
-  const erwartet = WOERTER[level].syl[gefüllt.length];
+  const syls = wortliste()[level].syl;
+  const erwartet = syls[gefüllt.length];
   if (syl === erwartet) {
     gefüllt.push(idx);
-    if (gefüllt.length === WOERTER[level].syl.length) {
+    if (gefüllt.length === syls.length) {
       gelöst = true;
-      sprich(WOERTER[level].word);
+      sprich(wortliste()[level].word);
       render();
       setTimeout(naechstesWort, 2600);
       return;
@@ -358,12 +401,19 @@ function setupDrag(el, idx, syl) {
   });
 }
 
-bild.onclick = () => sprich(WOERTER[level].word);
+bild.onclick = () => sprich(wortliste()[level].word);
 
 modusBtn.onclick = () => {
   modus = modus === "upper" ? "normal" : "upper";
   try { localStorage.setItem("silbenwelt-modus", modus); } catch (e) {}
   render();
+};
+
+silbenBtn.onclick = () => {
+  nurZwei = !nurZwei;
+  try { localStorage.setItem("silbenwelt-nur2", nurZwei ? "1" : "0"); } catch (e) {}
+  level = Math.floor(Math.random() * wortliste().length);
+  ladeLevel(level);
 };
 
 ladeLevel(level);
