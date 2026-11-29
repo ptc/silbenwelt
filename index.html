@@ -50,7 +50,7 @@
     position: absolute; top: 12px; left: 12px; right: 12px;
     display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
   }
-  #sprachBtn, #mod1x1Btn, #modusBtn, #silbenBtn, #gamiBtn, #trennBtn {
+  #sprachBtn, #mod1x1Btn, #mod1plus1Btn, #modusBtn, #silbenBtn, #gamiBtn, #trennBtn {
     border: none; background: rgba(255,255,255,.7); padding: 8px 16px;
     border-radius: 999px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.1);
     font-weight: 600; color: #64748b; white-space: nowrap;
@@ -74,13 +74,13 @@
   @keyframes fallen { to { transform: translateY(110vh) rotate(360deg); } }
   @media (max-width: 380px) {
     #zaehler { display: none; }
-    #sprachBtn, #mod1x1Btn, #modusBtn, #silbenBtn, #gamiBtn, #trennBtn { padding: 6px 10px; font-size: 13px; }
+    #sprachBtn, #mod1x1Btn, #mod1plus1Btn, #modusBtn, #silbenBtn, #gamiBtn, #trennBtn { padding: 6px 10px; font-size: 13px; }
   }
   /* Landscape (z. B. Telefon quer): kompakte Hoehen, alles passt ohne Scrollen. */
   @media (orientation: landscape) and (max-height: 520px) {
     body { padding: 44px 12px 8px; justify-content: flex-start; }
     #einstellungen { top: 6px; left: 8px; right: 8px; gap: 6px; }
-    #sprachBtn, #mod1x1Btn, #modusBtn, #silbenBtn, #gamiBtn, #trennBtn { padding: 5px 12px; font-size: 13px; }
+    #sprachBtn, #mod1x1Btn, #mod1plus1Btn, #modusBtn, #silbenBtn, #gamiBtn, #trennBtn { padding: 5px 12px; font-size: 13px; }
     #levelInfo { font-size: 13px; }
     #sterne { font-size: 20px; margin-bottom: 2px; }
     #zaehler { display: none; }
@@ -104,6 +104,7 @@
   <div id="einstellungen">
     <button id="sprachBtn"></button>
     <button id="mod1x1Btn"></button>
+    <button id="mod1plus1Btn"></button>
     <button id="modusBtn"></button>
     <button id="silbenBtn"></button>
     <button id="gamiBtn"></button>
@@ -232,6 +233,7 @@ const kachelnEl = document.getElementById("kacheln");
 const erfolgEl = document.getElementById("erfolg");
 const sprachBtn = document.getElementById("sprachBtn");
 const mod1x1Btn = document.getElementById("mod1x1Btn");
+const mod1plus1Btn = document.getElementById("mod1plus1Btn");
 const modusBtn = document.getElementById("modusBtn");
 const silbenBtn = document.getElementById("silbenBtn");
 const gamiBtn = document.getElementById("gamiBtn");
@@ -300,6 +302,7 @@ function render() {
   const t = UIP[sprache];
   sprachBtn.textContent = t.sprachBtn;
   mod1x1Btn.textContent = "1×1";
+  mod1plus1Btn.textContent = "1+1";
   modusBtn.textContent = modus === "upper" ? t.modusUpper : t.modusNormal;
   silbenBtn.textContent = nurZwei ? t.silbenAn : t.silbenAus;
   gamiBtn.textContent = gamification ? t.gamiAn : t.gamiAus;
@@ -438,6 +441,7 @@ gamiBtn.onclick = () => {
 };
 
 mod1x1Btn.onclick = () => { location.href = "./1x1.html"; };
+mod1plus1Btn.onclick = () => { location.href = "./1plus1.html"; };
 
 trennBtn.onclick = () => {
   trennung = trennung === "duden" ? "phon" : "duden";

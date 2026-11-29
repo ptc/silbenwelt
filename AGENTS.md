@@ -10,6 +10,7 @@ offline-fähig, installierbar. Plain HTML/CSS/JS — **kein Build, kein Framewor
 |---|---|
 | `index.html` | Silben-Modul. Genau ein Inline-`<script>` plus `<script src="./shared.js">` |
 | `1x1.html` | 1×1-Modul (gleicher Aufbau wie index.html) |
+| `1plus1.html` | 1+1-Modul (Addition; Hilfe: zwei Züge mit je einem Waggon) |
 | `shared.js` | Gemeinsame Basis beider Module: Sprache, TTS (`sprich`), Zahlenwörter 1–100 (`zahlWort`), Sterne/Konfetti (`sternGewinnen`, `renderSterne`, `initSterneReset`), UI-Basis (`UI`) |
 | `words.de.json` / `words.en.json` | Wortlisten, **kompakt: ein Wort pro Zeile**. Parität Pflicht: gleiche Emojis, gleiche Reihenfolge |
 | `manifest.webmanifest`, `icons/` | PWA-Metadaten und Icons |
