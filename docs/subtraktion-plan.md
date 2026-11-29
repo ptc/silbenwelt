@@ -145,7 +145,7 @@ blinkt. Das Kind tippt auf dem Zahlenfeld, wie viele Etagen zu fahren sind.
 | Deutsch/Englisch per Button | implementiert | TTS de-DE/en-US |
 | Haus-Optik: Dach, schmal, Umgebung (EG Wiese + Bäume, Keller Erde) | implementiert | außerhalb des Gebäudes |
 | Spieleleiste mit „1-1", Kachel auf Startseite | implementiert | `spiele.js`, `index.html` |
-| Advanced-Modus: Zeichen (−/+) + Distanz selbst wählen | implementiert (v33) | Button „Modus“,  |
+| Advanced-Modus: Zeichen (−/+) + Distanz selbst wählen | implementiert (v33) | Button „Modus“, Key subtaktion-modus in localStorage |
 | Fehlfahrt bei falscher Zahl: falsche Etage, suchen, zurückfahren | implementiert (v33) | inkl. Rot-Blinken, wenn Etage nicht existiert |
 | Point-and-Click: Figur läuft per Klick innerhalb ihrer Etage | implementiert (v33) | Klick in andere Etagen tabu |
 
