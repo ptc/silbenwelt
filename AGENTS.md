@@ -11,7 +11,8 @@ offline-fähig, installierbar. Plain HTML/CSS/JS — **kein Build, kein Framewor
 | `index.html` | Silben-Modul. Genau ein Inline-`<script>` plus `<script src="./shared.js">` |
 | `1x1.html` | 1×1-Modul (gleicher Aufbau wie index.html) |
 | `1plus1.html` | 1+1-Modul (Addition; Hilfe: zwei Züge mit je einem Waggon) |
-| `shared.js` | Gemeinsame Basis beider Module: Sprache, TTS (`sprich`), Zahlenwörter 1–100 (`zahlWort`), Sterne/Konfetti (`sternGewinnen`, `renderSterne`, `initSterneReset`), UI-Basis (`UI`) |
+| `shared.js` | Gemeinsame Basis aller Module: Sprache, TTS (`sprich`), Zahlenwörter 1–100 (`zahlWort`), Sterne/Konfetti (`sternGewinnen`, `renderSterne`, `initSterneReset`), UI-Basis (`UI`) |
+| `spiele.js` | Spielauswahl: rendert die Leiste `#spiele` (unten, fest), Navigation + aktiv-Markierung am Dateinamen; in jede Seite nach `shared.js` einbinden und in `render()` `renderSpiele()` aufrufen |
 | `words.de.json` / `words.en.json` | Wortlisten, **kompakt: ein Wort pro Zeile**. Parität Pflicht: gleiche Emojis, gleiche Reihenfolge |
 | `manifest.webmanifest`, `icons/` | PWA-Metadaten und Icons |
 | `sw.js` | Service Worker, cache-first. ASSETS-Liste + Cache-Version (`silbenwelt-vN`) |
@@ -27,7 +28,7 @@ offline-fähig, installierbar. Plain HTML/CSS/JS — **kein Build, kein Framewor
 - **`file://` muss funktionieren:** Wortlisten per `fetch` mit eingebautem Fallback (Mini-Liste pro Sprache). Das 1×1 braucht kein JSON.
 - **PWA/Service Worker:** Bei jedem Deploy Cache-Version in `sw.js` erhöhen (`silbenwelt-v1` → v2 …) und neue Dateien in `ASSETS` eintragen, sonst hängen alte Caches.
 - **Kein Dark Patterns:** keine Timer, keine Streak-Druck, keine Bestrafung; Gamification (Sterne/Konfetti) ist abschaltbar und per Long-Press auf die Sternleiste zurücksetzbar.
-- **UI-Stil:** Oben eine `#topbar` mit zwei getrennten Bereichen: `#einstellungen` (Sprache, Modus, Sterne …) und `#spiele` (Spielauswahl als eigene Pill-Gruppe rechts, aktuelles Spiel hat `.aktiv`). Pills responsiv mit `clamp()`, Kacheln mit `border-bottom`-3D-Effekt, falsche Eingabe schüttelt (`shake`), Slots zeigen Lösungen erst nach dem Einsetzen.
+- **UI-Stil:** Oben `#einstellungen` (Sprache, Modus, Sterne …), **unten** die feste Spielauswahl-Leiste `#spiele` (eigene Pills, aktuelles Spiel `.aktiv`, Logik in `spiele.js`). Pills responsiv mit `clamp()`, Kacheln mit `border-bottom`-3D-Effekt, falsche Eingabe schüttelt (`shake`), Slots zeigen Lösungen erst nach dem Einsetzen. `body` hat unten Padding, damit die feste Leiste nichts verdeckt.
 - **Neues Modul:** eigener HTML-Seite nach Muster `docs/1x1-plan.md` — `shared.js` einbinden, Seite in `sw.js` ASSETS + Cache bumpen, Verlinkung als Button in der `index.html`-Einstellungsleiste.
 
 ## Deploy
