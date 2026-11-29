@@ -8,7 +8,7 @@ Browserbasierte Lernspiele (PWA) für Kinder ab etwa 6 Jahren — komplett lokal
 
 ## Starten
 
-`index.html` im Browser öffnen (Doppelklick oder deployed unter `https://0x4e.de/silbenwelt/`) — das ist die Startseite mit der Spielauswahl. Keine Installation nötig; als PWA installierbar und offline spielbar. Im Footer der Startseite: Links zum Quellcode auf [GitHub](https://github.com/ptc/silbenwelt) und zu [ptch.de](https://ptch.de).
+`index.html` im Browser öffnen (Doppelklick) — oder live spielen unter **[https://0x4e.de/silbenwelt/](https://0x4e.de/silbenwelt/)**. Das ist die Startseite mit der Spielauswahl. Keine Installation nötig; als PWA installierbar und offline spielbar. Im Footer der Startseite: Links zum Quellcode auf [GitHub](https://github.com/ptc/silbenwelt) und zu [ptch.de](https://ptch.de).
 
 Zwischen den Spielen wechselt man auf der Startseite über die großen Kacheln oder auf den Spielseiten über die feste Auswahlleiste unten (`spiele.js`).
 
