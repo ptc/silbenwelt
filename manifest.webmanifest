@@ -1,0 +1,17 @@
+{
+  "name": "Silbenwelt",
+  "short_name": "Silbenwelt",
+  "description": "Lesespiel für Kinder: Wörter aus Silben-Kacheln legen.",
+  "lang": "de",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#c7d2fe",
+  "theme_color": "#bae6fd",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
