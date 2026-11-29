@@ -4,15 +4,15 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Subtraktion</title>
-<link rel="manifest" href="./manifest.webmanifest?v=25" />
+<link rel="manifest" href="./manifest.webmanifest?v=26" />
 <meta name="theme-color" content="#bae6fd" />
 <meta name="description" content="Subtraktionsspiel für Kinder: Fahrstuhl im Haus, Etagen fahren. Deutsch/Englisch, offline." />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Subtraktion" />
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=25" />
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=25" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=26" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=26" />
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -59,16 +59,13 @@
   #hausWrap {
     --sw: clamp(52px, 15vw, 76px);
     position: relative; width: min(340px, 100%);
-    height: clamp(220px, 38vh, 340px); margin: 48px 0 14px;
+    height: clamp(220px, 38vh, 340px); margin: 36px 0 14px;
   }
   #dach {
     position: absolute; left: -5px; right: calc(var(--sw) + 13px); top: -32px; height: 34px;
     background: #b91c1c; clip-path: polygon(50% 0, 100% 100%, 0 100%);
   }
-  #schornstein {
-    position: absolute; left: 68%; top: -46px; width: 16px; height: 26px;
-    background: #7f1d1d; border-radius: 3px 3px 0 0;
-  }
+
   #haus {
     position: absolute; left: 0; top: 0; bottom: 0; right: calc(var(--sw) + 8px);
     display: flex; flex-direction: column;
@@ -146,7 +143,7 @@
     #sterne { font-size: 20px; margin-bottom: 2px; }
     #zaehler { display: none; }
     #aufgabe { font-size: clamp(24px, 9vh, 36px); margin-bottom: 8px; }
-    #hausWrap { height: clamp(150px, 46vh, 300px); margin: 48px 0 14px; }
+    #hausWrap { height: clamp(150px, 46vh, 300px); margin: 36px 0 14px; }
     #tasten { grid-template-columns: repeat(3, clamp(52px, 14vh, 76px)); gap: 8px; }
     .taste { height: clamp(36px, 11vh, 56px); font-size: clamp(16px, 5vh, 24px); border-bottom-width: 6px; }
   }
@@ -164,7 +161,6 @@
   <div id="aufgabe"><span id="eingabe"></span></div>
   <div id="hausWrap">
     <div id="dach"></div>
-    <div id="schornstein"></div>
     <div id="umgebung"><div class="og"></div><div class="eg">🌳🌲🌷🌼🌳</div><div class="kel"></div></div>
     <div id="haus"></div>
     <div id="schacht"></div>
@@ -174,8 +170,8 @@
   <div id="tasten"></div>
   <div id="spiele"></div>
 
-<script src="./shared.js?v=25"></script>
-<script src="./spiele.js?v=25"></script>
+<script src="./shared.js?v=26"></script>
+<script src="./spiele.js?v=26"></script>
 <script>
 "use strict";
 
