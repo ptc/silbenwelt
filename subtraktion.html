@@ -4,15 +4,15 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Subtraktion</title>
-<link rel="manifest" href="./manifest.webmanifest?v=37" />
+<link rel="manifest" href="./manifest.webmanifest?v=38" />
 <meta name="theme-color" content="#bae6fd" />
 <meta name="description" content="Subtraktionsspiel für Kinder: Fahrstuhl im Haus, Etagen fahren. Deutsch/Englisch, offline." />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Subtraktion" />
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=37" />
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=37" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=38" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=38" />
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -179,8 +179,8 @@
   <div id="tasten"></div>
   <div id="spiele"></div>
 
-<script src="./shared.js?v=37"></script>
-<script src="./spiele.js?v=37"></script>
+<script src="./shared.js?v=38"></script>
+<script src="./spiele.js?v=38"></script>
 <script>
 "use strict";
 
@@ -300,11 +300,23 @@ function del() {
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+// Figur-Animation: 🚶 immer wenn sie sich bewegt, gespiegelt nach rechts.
+function figurGeht(richtung) {
+  figurEl.textContent = "🚶";
+  figurEl.style.transform = richtung === "rechts" ? "scaleX(-1)" : "";
+}
+function figurSteht() {
+  if (figurEl.textContent === "🚶") figurEl.textContent = "🧍"; // 🧍🎁 (mit Geschenk) bleibt stehen
+  figurEl.style.transform = "";
+}
+
 // Grund-Animation: Figur steigt ein, faehrt etagenweise zu ziel, steigt aus.
 async function fahreZu(ziel, aussteigen) {
-  figurEl.style.left = LINKS_FAHRSTUHL;          // 1. in den Wagen
+  figurGeht("rechts");                             // 1. in den Wagen (nach rechts)
+  figurEl.style.left = LINKS_FAHRSTUHL;
   await sleep(520);
-  const step = ziel > a ? 1 : -1;                  // 2. etagenweise fahren (gemaechlich)
+  figurGeht(ziel > a ? "hoch" : "runter");         // 2. etagenweise fahren
+  const step = ziel > a ? 1 : -1;
   for (let f = a + step; ; f += step) {
     fahrstuhlEl.style.top = topFor(f);
     figurEl.style.top = topFor(f);
@@ -313,9 +325,11 @@ async function fahreZu(ziel, aussteigen) {
   }
   await sleep(360);
   if (aussteigen) {
-    figurEl.style.left = LINKS_ETAGE;              // 3. aussteigen
+    figurGeht("links");                            // 3. aussteigen (nach links)
+    figurEl.style.left = LINKS_ETAGE;
     await sleep(150);
   }
+  figurSteht();
 }
 
 // Richtige Antwort: zur Ziel-Etage fahren, Geschenk einsammeln.
@@ -334,16 +348,19 @@ async function fahre() {
 async function fehlFahrt(dir, d) {
   gesperrt = true;
   const falsch = a + dir * d;
+  figurGeht("rechts");
   figurEl.style.left = LINKS_FAHRSTUHL;            // ein
   await sleep(520);
   if (falsch < ETAGEN_UNTEN || falsch > ETAGEN_OBEN) {
     fahrstuhlEl.classList.add("fehler");           // Etage gibt es nicht: rot blinken
     await sleep(800);
     fahrstuhlEl.classList.remove("fehler");
+    figurGeht("links");
     figurEl.style.left = LINKS_ETAGE;              // wieder aus
     await sleep(400);
   } else {
     const step = dir;
+    figurGeht(step > 0 ? "hoch" : "runter");
     for (let f = a + step; ; f += step) {          // zur falschen Etage
       fahrstuhlEl.style.top = topFor(f);
       figurEl.style.top = topFor(f);
@@ -351,14 +368,19 @@ async function fehlFahrt(dir, d) {
       await sleep(480);
     }
     await sleep(360);
+    figurGeht("links");
     figurEl.style.left = LINKS_ETAGE;              // aussteigen
     await sleep(400);
+    figurGeht("links");
     figurEl.style.left = "15%";                    // suchen: hin und her
     await sleep(300);
+    figurGeht("rechts");
     figurEl.style.left = LINKS_ETAGE;
     await sleep(300);
+    figurGeht("rechts");
     figurEl.style.left = LINKS_FAHRSTUHL;          // wieder ein
     await sleep(400);
+    figurGeht(step > 0 ? "runter" : "hoch");
     for (let f = falsch - step; ; f -= step) {     // zurueck zu a
       fahrstuhlEl.style.top = topFor(f);
       figurEl.style.top = topFor(f);
@@ -366,9 +388,11 @@ async function fehlFahrt(dir, d) {
       await sleep(480);
     }
     await sleep(360);
+    figurGeht("links");
     figurEl.style.left = LINKS_ETAGE;              // aussteigen
     await sleep(400);
   }
+  figurSteht();
   gesperrt = false;
 }
 
@@ -509,11 +533,10 @@ hausEl.addEventListener("click", (e) => {
   x = Math.max(2, Math.min(maxX, x));
   // Lauf-Emoji waehrend der Bewegung; 🚶 schaut nach links, fuer rechts gespiegelt.
   const von = parseFloat(figurEl.style.left) || 40;
-  figurEl.textContent = "🚶";
-  figurEl.style.transform = x > von ? "scaleX(-1)" : "";
+  figurGeht(x > von ? "rechts" : "links");
   figurEl.style.left = x + "%";
   clearTimeout(laufTimer);
-  laufTimer = setTimeout(() => { figurEl.textContent = "🧍"; figurEl.style.transform = ""; }, 550);
+  laufTimer = setTimeout(figurSteht, 550);
 });
 
 // ---------- Start ----------
