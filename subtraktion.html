@@ -4,15 +4,15 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Subtraktion</title>
-<link rel="manifest" href="./manifest.webmanifest?v=32" />
+<link rel="manifest" href="./manifest.webmanifest?v=33" />
 <meta name="theme-color" content="#bae6fd" />
 <meta name="description" content="Subtraktionsspiel für Kinder: Fahrstuhl im Haus, Etagen fahren. Deutsch/Englisch, offline." />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Subtraktion" />
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=32" />
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=32" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=33" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=33" />
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -46,15 +46,15 @@
     font-size: clamp(30px, 9vw, 48px); font-weight: 800; color: #1e293b;
     cursor: pointer; margin-bottom: 16px;
   }
-  /* Eingabefeld sitzt direkt in der Aufgabe an der Stelle des "_". */
-  #eingabe {
+  /* Eingabefelder sitzen direkt in der Aufgabe an der Stelle des "_". */
+  #eingabe, #zeichen {
     min-width: 1.5em; min-height: 1.25em; padding: 0 .25em;
     display: inline-flex; align-items: center; justify-content: center;
     font-size: .8em; font-weight: 800; color: #1e293b;
     background: rgba(255,255,255,.75); border: 4px solid #fff; border-radius: .35em;
   }
-  #eingabe.gruen { background: #34d399; color: #fff; border-color: #10b981; }
-  #eingabe.falsch { animation: shake .3s ease-in-out; }
+  #eingabe.gruen, #zeichen.gruen { background: #34d399; color: #fff; border-color: #10b981; }
+  #eingabe.falsch, #zeichen.falsch { animation: shake .3s ease-in-out; }
   /* Haus mit Fahrstuhlschacht */
   #hausWrap {
     --sw: clamp(52px, 15vw, 76px);
@@ -121,6 +121,12 @@
   .taste:active { border-bottom-width: 4px; transform: translateY(4px); }
   .taste.del { background: #f87171; border-bottom-color: #b91c1c; }
   .taste.enter { background: #4ade80; border-bottom-color: #15803d; }
+  .taste.op { background: #60a5fa; border-bottom-color: #2563eb; }
+  #fahrstuhl.fehler { animation: rotBlink .25s ease-in-out 3; }
+  @keyframes rotBlink {
+    0%,100% { background: #ef4444; border-color: #b91c1c; }
+    50% { background: #fbbf24; border-color: #d97706; }
+  }
   .konfetti { position: fixed; top: -40px; z-index: 2000; pointer-events: none; animation: fallen linear forwards; }
   .konfetti.explosion { animation-name: explosion; animation-timing-function: cubic-bezier(.17,.67,.35,1); }
   @keyframes explosion {
@@ -154,12 +160,13 @@
     <div id="einstellungen">
       <button id="sprachBtn"></button>
       <button id="gamiBtn"></button>
+      <button id="modusBtn"></button>
       <div id="levelInfo"></div>
     </div>
   </div>
   <div id="sterne"></div>
   <div id="zaehler"></div>
-  <div id="aufgabe"><span id="eingabe"></span></div>
+  <div id="aufgabe"><span id="zeichen"></span><span id="eingabe"></span></div>
   <div id="hausWrap">
     <div id="dach"></div>
     <div id="umgebung"><div class="og"></div><div class="eg">🌳🌲🌷🌼🌳</div><div class="kel"></div></div>
@@ -171,8 +178,8 @@
   <div id="tasten"></div>
   <div id="spiele"></div>
 
-<script src="./shared.js?v=32"></script>
-<script src="./spiele.js?v=32"></script>
+<script src="./shared.js?v=33"></script>
+<script src="./spiele.js?v=33"></script>
 <script>
 "use strict";
 
@@ -185,6 +192,7 @@ const UIP = {
     titel: "Subtraktion",
     sprachBtn: "DE → EN",
     gamiAn: "Sterne: an", gamiAus: "Sterne: aus",
+    modusEinfach: "Modus: einfach", modusAdvanced: "Modus: fortgeschritten",
     stufe: "Stufe",
     minus: " minus ",
     plus: " plus ",
@@ -194,6 +202,7 @@ const UIP = {
     titel: "Subtraction",
     sprachBtn: "EN → DE",
     gamiAn: "Stars: on", gamiAus: "Stars: off",
+    modusEinfach: "Mode: easy", modusAdvanced: "Mode: advanced",
     stufe: "Level",
     minus: " minus ",
     plus: " plus ",
@@ -209,17 +218,25 @@ try {
   if (s >= 1 && s <= MAX_STUFE) stufe = s;
 } catch (e) {}
 
-let a = 0, b = 0, letzte = null, eingabe = "", streak = 0, falschStreak = 0, gesperrt = false;
+// modus: "einfach" (nur Distanz eingeben) oder "advanced" (Zeichen + Distanz waehlen).
+let modus = "einfach";
+try {
+  if (localStorage.getItem("subtraktion-modus") === "advanced") modus = "advanced";
+} catch (e) {}
+
+let a = 0, b = 0, letzte = null, eingabe = "", zeichen = "", streak = 0, falschStreak = 0, gesperrt = false;
 let geschenkEl = null; // Geschenk-Span in der Ziel-Etage (HTMLCollection hat kein .find!)
 
 const aufgabeEl = document.getElementById("aufgabe");
 const eingabeEl = document.getElementById("eingabe");
+const zeichenEl = document.getElementById("zeichen");
 const hausEl = document.getElementById("haus");
 const fahrstuhlEl = document.getElementById("fahrstuhl");
 const figurEl = document.getElementById("figur");
 const tastenEl = document.getElementById("tasten");
 const sprachBtn = document.getElementById("sprachBtn");
 const gamiBtn = document.getElementById("gamiBtn");
+const modusBtn = document.getElementById("modusBtn");
 const levelInfo = document.getElementById("levelInfo");
 
 const LINKS_ETAGE = "40%";
@@ -249,43 +266,55 @@ function neueAufgabe() {
   } while (nb < ETAGEN_UNTEN || nb > ETAGEN_OBEN);
   b = nb;
   letzte = { a, b };
-  eingabe = ""; gesperrt = false;
+  eingabe = ""; zeichen = ""; gesperrt = false;
   eingabeEl.classList.remove("gruen");   // Farbe der Voraufgabe zuruecksetzen
   eingabeEl.classList.remove("falsch");
+  zeichenEl.classList.remove("gruen");
+  zeichenEl.classList.remove("falsch");
   render();
   sprich(aufgabeText());
 }
 
 // ---------- Eingabe ----------
 function tippe(z) {
-  if (gesperrt || eingabe.length >= 2) return;
+  if (gesperrt) return;
+  if (z === "-" || z === "+") { zeichen = z; render(); return; } // nur im Advanced-Modus in der Tastenliste
+  if (eingabe.length >= 2) return;
   eingabe += z;
   render();
 }
 
 function del() {
   if (gesperrt) return;
+  if (modus === "advanced" && zeichen !== "") { zeichen = ""; render(); return; }
   eingabe = eingabe.slice(0, -1);
   render();
 }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-// Animation: Figur in den Fahrstuhl, etagenweise fahren, aussteigen.
-async function fahre() {
+// Grund-Animation: Figur steigt ein, faehrt etagenweise zu ziel, steigt aus.
+async function fahreZu(ziel, aussteigen) {
   figurEl.style.left = LINKS_FAHRSTUHL;          // 1. in den Wagen
   await sleep(520);
-  const step = b > a ? 1 : -1;                     // 2. etagenweise fahren (gemaechlich)
+  const step = ziel > a ? 1 : -1;                  // 2. etagenweise fahren (gemaechlich)
   for (let f = a + step; ; f += step) {
     fahrstuhlEl.style.top = topFor(f);
     figurEl.style.top = topFor(f);
-    if (f === b) break;
+    if (f === ziel) break;
     await sleep(480);
   }
   await sleep(360);
-  figurEl.style.left = LINKS_ETAGE;                // 3. aussteigen
+  if (aussteigen) {
+    figurEl.style.left = LINKS_ETAGE;              // 3. aussteigen
+    await sleep(150);
+  }
+}
+
+// Richtige Antwort: zur Ziel-Etage fahren, Geschenk einsammeln.
+async function fahre() {
+  await fahreZu(b, true);
   // Geschenk erst einsammeln, wenn die Figur aus dem Fahrstuhl raus ist
-  await sleep(150);
   if (geschenkEl) geschenkEl.style.display = "none";
   geschenkEl = null;
   figurEl.textContent = "🧍🎁";
@@ -293,14 +322,61 @@ async function fahre() {
   await sleep(520);
 }
 
+// Falsche Eingabe: Figur faehrt in die falsche Etage (a + dir*d), steigt aus,
+// sucht kurz, faehrt zurueck. Existiert die Etage nicht, blinkt der Wagen rot.
+async function fehlFahrt(dir, d) {
+  gesperrt = true;
+  const falsch = a + dir * d;
+  figurEl.style.left = LINKS_FAHRSTUHL;            // ein
+  await sleep(520);
+  if (falsch < ETAGEN_UNTEN || falsch > ETAGEN_OBEN) {
+    fahrstuhlEl.classList.add("fehler");           // Etage gibt es nicht: rot blinken
+    await sleep(800);
+    fahrstuhlEl.classList.remove("fehler");
+    figurEl.style.left = LINKS_ETAGE;              // wieder aus
+    await sleep(400);
+  } else {
+    const step = dir;
+    for (let f = a + step; ; f += step) {          // zur falschen Etage
+      fahrstuhlEl.style.top = topFor(f);
+      figurEl.style.top = topFor(f);
+      if (f === falsch) break;
+      await sleep(480);
+    }
+    await sleep(360);
+    figurEl.style.left = LINKS_ETAGE;              // aussteigen
+    await sleep(400);
+    figurEl.style.left = "15%";                    // suchen: hin und her
+    await sleep(300);
+    figurEl.style.left = LINKS_ETAGE;
+    await sleep(300);
+    figurEl.style.left = LINKS_FAHRSTUHL;          // wieder ein
+    await sleep(400);
+    for (let f = falsch - step; ; f -= step) {     // zurueck zu a
+      fahrstuhlEl.style.top = topFor(f);
+      figurEl.style.top = topFor(f);
+      if (f === a) break;
+      await sleep(480);
+    }
+    await sleep(360);
+    figurEl.style.left = LINKS_ETAGE;              // aussteigen
+    await sleep(400);
+  }
+  gesperrt = false;
+}
+
 function enter() {
   if (gesperrt || eingabe === "") return;
   const distanz = Math.abs(a - b);
-  if (parseInt(eingabe, 10) === distanz) {
+  const richtigesZeichen = b < a ? "-" : "+";
+  const okZahl = parseInt(eingabe, 10) === distanz;
+  const okZeichen = modus !== "advanced" || zeichen === richtigesZeichen;
+  if (okZahl && okZeichen) {
     gesperrt = true;
     streak++; falschStreak = 0;
     if (streak >= 3 && stufe < MAX_STUFE) { stufe++; streak = 0; stufeSpeichern(); }
     eingabeEl.classList.add("gruen");
+    if (modus === "advanced") zeichenEl.classList.add("gruen");
     if (sternGewinnen()) {
       if (sterneGesamt % 5 === 0) { explosion(50, aufgabeEl); konfetti(10); }
       else konfetti(8);
@@ -308,12 +384,17 @@ function enter() {
     sprich(zahlWort(distanz) + "! " + UIP[sprache].lob);
     fahre().then(() => setTimeout(neueAufgabe, 900));
   } else {
-    // Falsch: schütteln, Eingabe bleibt zum Korrigieren stehen (kein Auto-Clear).
+    // Falsch: Fehlfahrt in die falsche Etage (bzw. Gegenrichtung bei falschem
+    // Zeichen), Eingabe bleibt zum Korrigieren stehen (kein Auto-Clear).
     falschStreak++; streak = 0;
     if (falschStreak >= 2 && stufe > 1) { stufe--; falschStreak = 0; stufeSpeichern(); }
     eingabeEl.classList.add("falsch");
-    setTimeout(() => { eingabeEl.classList.remove("falsch"); gesperrt = false; }, 500);
-    render();
+    setTimeout(() => { eingabeEl.classList.remove("falsch"); }, 500);
+    const d = parseInt(eingabe, 10);
+    let dir = b < a ? -1 : 1;
+    if (modus === "advanced" && zeichen !== "" && zeichen !== richtigesZeichen) dir = -dir;
+    if (d >= 1 && d <= 9) fehlFahrt(dir, d);
+    else { gesperrt = true; setTimeout(() => { gesperrt = false; }, 600); }
   }
 }
 
@@ -321,14 +402,21 @@ function enter() {
 function render() {
   const t = UIP[sprache];
   document.title = t.titel;
-  // Aufgabe mit inline-Eingabefeld an der Stelle des "_": a op [eingabe] = b
+  // Aufgabe mit inline-Eingabefeld(ern): einfach "a op [eingabe] = b",
+  // advanced "a [zeichen] [eingabe] = b" (Kind waehlt Zeichen und Distanz selbst).
   aufgabeEl.innerHTML = "";
   const sA = document.createElement("span"); sA.textContent = a;
-  const sOp = document.createElement("span"); sOp.textContent = (b < a ? "-" : "+");
   const sGl = document.createElement("span"); sGl.textContent = "= " + b;
   aufgabeEl.appendChild(sA);
-  aufgabeEl.appendChild(sOp);
-  aufgabeEl.appendChild(eingabeEl);
+  if (modus === "advanced") {
+    zeichenEl.textContent = zeichen === "" ? "?" : zeichen;
+    aufgabeEl.appendChild(zeichenEl);
+    aufgabeEl.appendChild(eingabeEl);
+  } else {
+    const sOp = document.createElement("span"); sOp.textContent = (b < a ? "-" : "+");
+    aufgabeEl.appendChild(sOp);
+    aufgabeEl.appendChild(eingabeEl);
+  }
   aufgabeEl.appendChild(sGl);
   eingabeEl.textContent = eingabe === "" ? "?" : eingabe;
   hausEl.innerHTML = "";
@@ -356,15 +444,19 @@ function render() {
   figurEl.textContent = "🧍";
   fahrstuhlEl.style.top = topFor(a);
   tastenEl.innerHTML = "";
-  ["1","2","3","4","5","6","7","8","9","⌫","0","✓"].forEach(k => {
+  const tastenListe = modus === "advanced"
+    ? ["-","+","1","2","3","4","5","6","7","8","9","⌫","0","✓"]
+    : ["1","2","3","4","5","6","7","8","9","⌫","0","✓"];
+  tastenListe.forEach(k => {
     const kb = document.createElement("button");
-    kb.className = "taste" + (k === "⌫" ? " del" : k === "✓" ? " enter" : "");
+    kb.className = "taste" + (k === "⌫" ? " del" : k === "✓" ? " enter" : (k === "-" || k === "+") ? " op" : "");
     kb.textContent = k;
     kb.onclick = () => { if (k === "⌫") del(); else if (k === "✓") enter(); else tippe(k); };
     tastenEl.appendChild(kb);
   });
   sprachBtn.textContent = t.sprachBtn;
   gamiBtn.textContent = gamification ? t.gamiAn : t.gamiAus;
+  modusBtn.textContent = modus === "advanced" ? t.modusAdvanced : t.modusEinfach;
   renderSpiele();
   levelInfo.textContent = t.stufe + " " + stufe + " / " + MAX_STUFE;
 }
@@ -383,6 +475,24 @@ gamiBtn.onclick = () => {
   render();
   renderSterne();
 };
+
+modusBtn.onclick = () => {
+  modus = modus === "advanced" ? "einfach" : "advanced";
+  try { localStorage.setItem("subtraktion-modus", modus); } catch (e) {}
+  neueAufgabe();
+};
+
+// Point-and-Click: Figur laeuft per Klick innerhalb IHRER Etage dorthin
+// (andere Etagen sind tabu; waehrend einer Fahrt gesperrt).
+hausEl.addEventListener("click", (e) => {
+  if (gesperrt) return;
+  const et = e.target && e.target.closest ? e.target.closest(".etage") : null;
+  if (!et || Number(et.dataset.f) !== a) return;
+  const r = hausEl.getBoundingClientRect();
+  let x = ((e.clientX - r.left) / r.width) * 100;
+  x = Math.max(5, Math.min(85, x));
+  figurEl.style.left = x + "%";
+});
 
 // ---------- Start ----------
 setSprache(sprache); // setzt <html lang>
