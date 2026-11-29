@@ -78,3 +78,53 @@ blinkt. Das Kind tippt auf dem Zahlenfeld, wie viele Etagen zu fahren sind.
    Beispiel des Benutzers; keine negativen Ergebnisse.
 2. Haus immer sichtbar (keine extra Hilfe nötig); Stufe = max. Fahrtweite.
 3. Figur 🧍, Wagen 🛗; Animation etagenweise (jede Etage ~250 ms).
+
+---
+
+# Zusatz-Features (geplant, noch nicht implementiert)
+
+## 1. Advanced-Modus per Button
+
+- Neuer Button in `#einstellungen` (neben Sprache/Sterne):
+  de „Modus: einfach“ / „Modus: fortgeschritten“, en „Mode: easy“ / „Mode: advanced".
+  Persistiert in `localStorage` unter `subtraktion-modus` (`einfach` = Default).
+- **Einfach** = bisher: Aufgabe `a − _ = b` bzw. `a + _ = b`, nur die Distanz eingeben.
+- **Fortgeschritten**: Aufgabe zeigt Start und Ziel, z. B. `3 [ ] [ ] 5`
+  (Ziel-Etage blinkt wie gehabt). Das Kind muss **beides** selbst bestimmen:
+  das Rechenzeichen (`−` bei Fahrt nach unten, `+` bei Fahrt nach oben) **und**
+  die Distanz `|a − b|`.
+  - Tastenfeld wird um zwei Tasten `−` und `+` ergänzt (eigene Farben, z. B. blau),
+    die in ein eigenes Zeichen-Feld gehen; Ziffern landen im Zahlen-Feld.
+  - Anzeige in der Aufgabe inline: `a [±] [zahl] = b` (zwei Eingabe-Spans).
+  - `enter()` prüft erst das Zeichen, dann die Zahl; beides muss stimmen.
+  - Falsches Zeichen oder falsche Zahl → Fehlfahrt (siehe unten).
+- Stufe (max. Distanz) gilt in beiden Modi gleich.
+
+## 2. Fehlfahrt-Animation bei falscher Eingabe
+
+- Falsche Zahl `d'` (Distanz ist immer einstellig, 0–9; `0` wird nicht akzeptiert):
+  - Figur steigt in den Fahrstuhl, fährt etagenweise (wie `fahre()`, gleiches Tempo)
+    in Richtung der Aufgabe um `d'` Etagen: Ziel `a ± d'`.
+  - **Etage existiert** (`-3 ≤ a ± d' ≤ 5`): Figur steigt aus, „sucht" kurz
+    (läuft hin und her: `left` 40% → 15% → 40%, je ~300 ms), steigt wieder ein,
+    Fahrstuhl fährt zurück zu `a`, Figur steigt aus. Danach bleibt die Eingabe
+    zum Korrigieren stehen (Verhalten wie bisher: Shake, `falschStreak`, Stufe runter).
+  - **Etage existiert nicht**: Fahrstuhl blinkt kurz rot (3× ~250 ms, Wagen
+    `background` #ef4444 ↔ normal), Figur bleibt im Wagen, Fahrstuhl fährt
+    zurück zu `a`, Figur steigt aus. Ebenfalls Eingabe bleibt zur Korrektur.
+- Im Advanced-Modus gilt dasselbe; ein falsches Zeichen bedeutet Fahrt in die
+  entgegengesetzte Richtung (analoge Fehlfahrt).
+- Umsetzung: `fahre()` zu `fahreZu(ziel, {aussteigen, suchen})` verallgemeinern;
+  neue Funktion `fehlFahrt(richtung, distanz)`; CSS-Klasse `.fahrstuhl.fehler`
+  mit `@keyframes rotBlink`; Suchen als kleine `left`-Animation der Figur.
+- Danach: keine neue Aufgabe — erst bei richtiger Eingabe wie gehabt
+  (grün, Stern, Fahrt zur Ziel-Etage, Geschenk einsammeln, nächste Aufgabe
+  startet vom letzten Standort).
+
+## Validierung (neu)
+
+- Smoke-Test: Advanced-Modus an → Aufgabe hat zwei Eingabefelder, Zeichen falsch
+  → Fehlfahrt in Gegenrichtung, Zahl falsch → Fehlfahrt in richtige Richtung,
+  Etage außerhalb → `.fehler` blinkt, Figur steigt aus und zurück; danach Eingabe
+  noch da, nächster richtiger Versuch → normaler Ablauf.
+- `node --check`, Version bumpen (CACHE + `VERSION` + `?v=`).
