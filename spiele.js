@@ -4,7 +4,7 @@
 "use strict";
 
 const SPIELE = [
-  { id: "silben", href: "./index.html", label: "🧩" },
+  { id: "silben", href: "./silben.html", label: "🧩" },
   { id: "1x1", href: "./1x1.html", label: "1×1" },
   { id: "1plus1", href: "./1plus1.html", label: "1+1" }
 ];
@@ -16,9 +16,10 @@ const SPIELE_UI = {
 
 function aktuellesSpiel() {
   const p = (location.pathname || "").split("/").pop() || "index.html";
+  if (p === "silben.html") return "silben";
   if (p === "1x1.html") return "1x1";
   if (p === "1plus1.html") return "1plus1";
-  return "silben";
+  return null; // index.html = Startseite: kein Spiel aktiv
 }
 
 // Baut die Spiel-Leiste neu auf (nach Rendern/Sprachwechsel aufrufen).

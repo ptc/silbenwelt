@@ -6,105 +6,103 @@
 <title>Silbenwelt</title>
 <link rel="manifest" href="./manifest.webmanifest" />
 <meta name="theme-color" content="#bae6fd" />
+<meta name="description" content="Silbenwelt: Lesespiele für Kinder ab 6 – Wörter aus Silben legen, kleines 1×1 und 1+1 üben. Auf Deutsch und Englisch, als PWA offline spielbar." />
+<meta name="keywords" content="Lesespiel, Kinder, Silben, Lesen lernen, Grundschule, 1x1, 1+1, Mathe, Rechen, PWA, offline, bilingual, Deutsch, Englisch" />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://0x4e.de/silbenwelt/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Silbenwelt" />
+<meta property="og:title" content="Silbenwelt – Lesespiele für Kinder" />
+<meta property="og:description" content="Wörter aus Silben legen, kleines 1×1 und 1+1 üben – auf Deutsch und Englisch, offline spielbar." />
+<meta property="og:url" content="https://0x4e.de/silbenwelt/" />
+<meta property="og:image" content="https://0x4e.de/silbenwelt/icons/icon-512.png" />
+<meta property="og:locale" content="de_DE" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Silbenwelt – Lesespiele für Kinder" />
+<meta name="twitter:description" content="Silben lesen, 1×1 und 1+1 üben – Deutsch/Englisch, offline." />
+<meta name="twitter:image" content="https://0x4e.de/silbenwelt/icons/icon-512.png" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Silbenwelt" />
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Silbenwelt",
+  "url": "https://0x4e.de/silbenwelt/",
+  "description": "Lesespiele für Kinder: Wörter aus Silben legen, kleines 1×1 und 1+1 üben. Deutsch und Englisch, offline spielbar.",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "any",
+  "inLanguage": ["de", "en"],
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+}
+</script>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0; min-height: 100vh; min-height: 100dvh; font-family: system-ui, sans-serif;
     background: linear-gradient(to bottom, #bae6fd, #c7d2fe);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 16px 16px 80px; user-select: none;
+    padding: 16px 16px 72px; user-select: none;
   }
-  #bild { font-size: clamp(56px, 18vw, 96px); cursor: pointer; animation: float 2.5s ease-in-out infinite; transition: transform .1s; }
-  #bild:active { transform: scale(.95); }
-  #slots { display: flex; gap: clamp(8px, 2vw, 12px); margin-bottom: clamp(20px, 5vw, 32px); flex-wrap: wrap; justify-content: center; }
-  .slot {
-    width: clamp(64px, 22vw, 96px); height: clamp(56px, 18vw, 80px); border-radius: clamp(10px, 3vw, 16px);
-    display: flex; align-items: center; justify-content: center;
-    font-size: clamp(20px, 6vw, 30px); font-weight: 700; border: 4px solid #fff;
-    background: rgba(255,255,255,.6); color: #94a3b8; cursor: pointer;
-  }
-  .slot.gelöst { background: #34d399; color: #fff; border-color: #10b981; }
-  #kacheln { display: flex; flex-wrap: wrap; gap: clamp(8px, 2vw, 12px); justify-content: center; max-width: min(460px, 100%); }
-  .kachel {
-    font-size: clamp(20px, 6vw, 30px); font-weight: 700; color: #fff; background: #fbbf24;
-    border: none; border-bottom: 8px solid #d97706; border-radius: clamp(10px, 3vw, 16px);
-    padding: clamp(10px, 3vw, 16px) clamp(14px, 4vw, 24px); cursor: pointer;
-    box-shadow: 0 8px 16px rgba(0,0,0,.12);
-    transition: all .1s; touch-action: none;
-  }
-  .kachel:active { border-bottom-width: 4px; transform: translateY(4px); }
-  .kachel.benutzt { background: #e2e8f0; color: #cbd5e1; border-bottom-color: #cbd5e1; cursor: default; }
-  .kachel.falsch { animation: shake .3s ease-in-out; }
-  .kachel.dragGhost { position: fixed; z-index: 1000; pointer-events: none; opacity: .85; margin: 0; }
-  .slot.ziel { border-color: #fbbf24; background: rgba(251,191,36,.35); }
-  #erfolg { text-align: center; animation: pop .4s ease-out; }
-  #erfolg .wort { font-size: clamp(32px, 10vw, 48px); font-weight: 800; color: #059669; margin: 0 0 8px; }
-  #erfolg .lob { font-size: 18px; color: #475569; }
   #topbar {
     position: absolute; top: 12px; left: 12px; right: 12px;
     display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
   }
   #einstellungen { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1; }
-  /* Spielauswahl als eigene Leiste unten (Logik in spiele.js). */
-  #spiele {
-    position: fixed; bottom: 12px; left: 12px; right: 12px;
-    display: flex; justify-content: center; gap: 8px;
-  }
-  #topbar button, #spiele button {
+  #topbar button {
     border: none; background: rgba(255,255,255,.7); padding: 8px 16px;
     border-radius: 999px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.1);
     font-weight: 600; color: #64748b; white-space: nowrap;
   }
-  #spiele button.aktiv { background: #fbbf24; color: #fff; cursor: default; }
-  #levelInfo { margin-left: auto; font-weight: 600; color: #64748b; }
   #sterne { display: flex; gap: 6px; font-size: 28px; margin-bottom: 4px; }
   #sterne .stern { opacity: .3; filter: grayscale(1); }
   #sterne .stern.voll { opacity: 1; filter: none; animation: pop .3s ease-out; }
   #zaehler { font-size: 14px; font-weight: 600; color: #64748b; margin-bottom: 16px; }
-  .konfetti { position: fixed; top: -40px; z-index: 2000; pointer-events: none; animation: fallen linear forwards; }
-  .konfetti.explosion { animation-name: explosion; animation-timing-function: cubic-bezier(.17,.67,.35,1); }
-  @keyframes explosion {
-    0% { transform: translate(0,0) rotate(0deg) scale(1); opacity: 1; }
-    100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(.5); opacity: 0; }
+  #titel { font-size: clamp(36px, 10vw, 56px); font-weight: 800; color: #1e293b; margin: 8px 0 4px; }
+  #beschreibung { font-size: clamp(16px, 5vw, 20px); font-weight: 600; color: #475569; margin-bottom: 24px; }
+  #mitte { display: flex; flex-direction: column; align-items: center; width: 100%; }
+  #info { max-width: min(420px, 100%); text-align: center; color: #64748b; font-size: 13px; margin: 20px 0 0; }
+  #auswahl { display: flex; flex-direction: column; gap: 14px; width: min(320px, 100%); }
+  .spielKarte {
+    display: flex; align-items: center; gap: 16px; padding: 16px 20px; text-align: left;
+    font-family: inherit; font-size: clamp(24px, 7vw, 30px); font-weight: 800; color: #fff;
+    background: #fbbf24; border: none; border-bottom: 8px solid #d97706;
+    border-radius: 18px; cursor: pointer; box-shadow: 0 8px 16px rgba(0,0,0,.12); transition: all .1s;
   }
-  .versteckt { display: none; }
-  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .spielKarte:active { border-bottom-width: 4px; transform: translateY(4px); }
+  .spielKarte .symbol { font-size: clamp(32px, 9vw, 44px); }
+  .spielKarte .name { display: block; }
+  .spielKarte .sub { display: block; font-size: 14px; font-weight: 600; opacity: .85; }
+  #footer {
+    position: fixed; bottom: 10px; left: 0; right: 0;
+    display: flex; justify-content: center; gap: 10px;
+  }
+  #footer a {
+    color: #64748b; font-size: 13px; font-weight: 600; text-decoration: none;
+    background: rgba(255,255,255,.6); padding: 5px 14px; border-radius: 999px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.08);
+  }
   @keyframes pop { 0%{transform:scale(.5);opacity:0} 100%{transform:scale(1);opacity:1} }
-  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
-  @keyframes huepf { 0%{transform:scale(1)} 40%{transform:scale(1.25) rotate(-6deg)} 100%{transform:scale(1)} }
-  @keyframes fallen { to { transform: translateY(110vh) rotate(360deg); } }
   @media (max-width: 380px) {
     #zaehler { display: none; }
-    #topbar button, #spiele button { padding: 6px 10px; font-size: 13px; }
+    #topbar button { padding: 6px 10px; font-size: 13px; }
   }
-  /* Landscape (z. B. Telefon quer): kompakte Hoehen, alles passt ohne Scrollen. */
+  /* Landscape (z. B. Telefon quer): Kacheln nebeneinander. */
   @media (orientation: landscape) and (max-height: 520px) {
-    body { padding: 44px 12px 64px; justify-content: flex-start; }
+    body { padding: 44px 12px 56px; justify-content: flex-start; }
     #topbar { top: 6px; left: 8px; right: 8px; gap: 6px; }
-    #spiele { bottom: 6px; }
-    #topbar button, #spiele button { padding: 5px 12px; font-size: 13px; }
-    #levelInfo { font-size: 13px; }
+    #topbar button { padding: 5px 12px; font-size: 13px; }
     #sterne { font-size: 20px; margin-bottom: 2px; }
     #zaehler { display: none; }
-    #bild { font-size: clamp(36px, 16vh, 64px); }
-    #slots { margin-bottom: 10px; gap: 8px; }
-    .slot {
-      width: clamp(56px, 16vh, 88px); height: clamp(40px, 13vh, 64px);
-      font-size: clamp(16px, 5vh, 24px); border-width: 3px; border-radius: 10px;
-    }
-    #kacheln { gap: 8px; }
-    .kachel {
-      font-size: clamp(16px, 5vh, 24px); padding: 6px 14px;
-      border-bottom-width: 6px; border-radius: 10px;
-    }
-    #erfolg .wort { font-size: clamp(24px, 8vh, 36px); }
-    #erfolg .lob { font-size: 14px; }
+    #titel { font-size: clamp(24px, 8vh, 36px); margin: 4px 0 2px; }
+    #beschreibung { margin-bottom: 12px; }
+    #auswahl { flex-direction: row; width: auto; gap: 10px; }
+    .spielKarte { flex-direction: column; gap: 4px; padding: 10px 18px; font-size: clamp(18px, 6vh, 26px); }
+    .spielKarte .symbol { font-size: clamp(24px, 8vh, 36px); }
   }
 </style>
 </head>
@@ -112,379 +110,110 @@
   <div id="topbar">
     <div id="einstellungen">
       <button id="sprachBtn"></button>
-      <button id="modusBtn"></button>
-      <button id="silbenBtn"></button>
-      <button id="gamiBtn"></button>
-      <button id="trennBtn"></button>
-      <div id="levelInfo"></div>
     </div>
   </div>
   <div id="sterne"></div>
   <div id="zaehler"></div>
-  <div id="bild"></div>
-  <div id="slots"></div>
-  <div id="kacheln"></div>
-  <div id="erfolg" class="versteckt"></div>
-
-  <div id="spiele"></div>
+  <main id="mitte">
+    <h1 id="titel">Silbenwelt</h1>
+    <p id="beschreibung">Wähle ein Spiel:</p>
+    <div id="auswahl"></div>
+    <p id="info">Lernspiele für Kinder ab 6 Jahren: Silben lesen, kleines 1×1 und 1+1 – auf Deutsch und Englisch, komplett lokal und offline spielbar.</p>
+  </main>
+  <footer id="footer">
+    <a id="repoLink" href="https://github.com/ptc/silbenwelt" target="_blank" rel="noopener"></a>
+    <a id="homeLink" href="https://ptch.de" target="_blank" rel="noopener">ptch.de</a>
+  </footer>
 
 <script src="./shared.js"></script>
-<script src="./spiele.js"></script>
 <script>
 "use strict";
 
-// Sprache, Sprachausgabe, Sterne/Konfetti kommen aus shared.js.
+// Startseite: Spielauswahl als grosse Kacheln, Footer mit Links.
+const AUSWAHL = [
+  { symbol: "🧩", href: "./silben.html" },
+  { symbol: "1×1", href: "./1x1.html" },
+  { symbol: "1+1", href: "./1plus1.html" }
+];
 
-// Wortliste ist nach words.<sprache>.json ausgelagert und wird per fetch geladen.
-// Fallback fuer file:// (Doppelklick ohne Server): Mini-Listen pro Sprache.
-const WOERTER_FALLBACK = {
-  de: [
-    { emoji:"🍌", word:"Banane", syl:["Ba","na","ne"] },
-    { emoji:"🍅", word:"Tomate", syl:["To","ma","te"] },
-    { emoji:"🐪", word:"Kamel", syl:["Ka","mel"] },
-    { emoji:"🛶", word:"Kanu", syl:["Ka","nu"] },
-    { emoji:"🍎", word:"Apfel", syl:["Ap","fel"] },
-    { emoji:"🐰", word:"Hase", syl:["Ha","se"] },
-    { emoji:"🐭", word:"Maus", syl:["Maus"] },
-    { emoji:"🚗", word:"Auto", syl:["Au","to"] },
-    { emoji:"🌹", word:"Rose", syl:["Ro","se"] },
-    { emoji:"🥚", word:"Ei", syl:["Ei"] }
-  ],
-  en: [
-    { emoji:"🍌", word:"Banana", syl:["Ba","na","na"] },
-    { emoji:"🍅", word:"Tomato", syl:["To","ma","to"] },
-    { emoji:"🐪", word:"Camel", syl:["Cam","el"] },
-    { emoji:"🛶", word:"Canoe", syl:["Ca","noe"] },
-    { emoji:"🍎", word:"Apple", syl:["Ap","ple"] },
-    { emoji:"🐰", word:"Rabbit", syl:["Rab","bit"] },
-    { emoji:"🐭", word:"Mouse", syl:["Mouse"] },
-    { emoji:"🚗", word:"Car", syl:["Car"] },
-    { emoji:"🌹", word:"Rose", syl:["Rose"] },
-    { emoji:"🥚", word:"Egg", syl:["Egg"] }
-  ]
-};
-let WOERTER = WOERTER_FALLBACK[sprache];
-
-function ladeWortliste() {
-  // Timeout, damit ein haengender fetch (z. B. offline im PWA) nicht ewig
-  // die Fallback-Liste blockiert.
-  const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 4000));
-  return Promise.race([
-    fetch("./words." + sprache + ".json")
-      .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
-    timeout
-  ])
-    .then(d => { WOERTER = d; })
-    .catch(() => { WOERTER = WOERTER_FALLBACK[sprache] || WOERTER_FALLBACK.de; });
-}
-
-// Falsche Silben als Ablenker, pro Sprache.
-const ABLENKER = {
-  de: ["to","mel","nu","nas","ne","gel","ma","ros"],
-  en: ["to","er","an","re","on","at","en","in"]
-};
-
-// UI-Texte dieses Moduls, pro Sprache (Basis-UI liegt in shared.js).
 const UIP = {
   de: {
-    modusUpper: "ABC → Abc", modusNormal: "Abc → ABC",
-    silbenAn: "nur 2 Buchstaben: an", silbenAus: "nur 2 Buchstaben: aus",
-    gamiAn: "Sterne: an", gamiAus: "Sterne: aus",
-    trennDuden: "Trennung: Duden", trennPhon: "Trennung: lautgetreu",
-    sprachBtn: "DE → EN",
-    wort: "Wort",
-    lob: "Super gelesen!"
+    titel: "Silbenwelt",
+    beschreibung: "Wähle ein Spiel:",
+    info: "Lernspiele für Kinder ab 6 Jahren: Silben lesen, kleines 1×1 und 1+1 – auf Deutsch und Englisch, komplett lokal und offline spielbar.",
+    repo: "Quellcode auf GitHub",
+    games: [
+      { name: "Silben", sub: "Wörter aus Silben legen" },
+      { name: "Mal", sub: "Kleines 1×1" },
+      { name: "Plus", sub: "Kleines 1+1" }
+    ]
   },
   en: {
-    modusUpper: "ABC → Abc", modusNormal: "Abc → ABC",
-    silbenAn: "2 letters only: on", silbenAus: "2 letters only: off",
-    gamiAn: "Stars: on", gamiAus: "Stars: off",
-    trennDuden: "Split: standard", trennPhon: "Split: phonetic",
-    sprachBtn: "EN → DE",
-    wort: "Word",
-    lob: "Great reading!"
+    titel: "Silbenwelt",
+    beschreibung: "Choose a game:",
+    info: "Learning games for kids aged 6+: learning to read with syllables, little 1×1 and 1+1 – in German and English, fully local and playable offline.",
+    repo: "Source on GitHub",
+    games: [
+      { name: "Syllables", sub: "Build words from syllables" },
+      { name: "Times", sub: "Little times tables" },
+      { name: "Addition", sub: "Little 1+1" }
+    ]
   }
 };
 
-// ---------- Spielzustand ----------
-let level = 0, gefüllt = [], kacheln = [], gelöst = false, letzterTipp = null;
-// Schreibweise: "upper" = alles groß (Anfänger), "normal" = normale Schreibweise.
-let modus = "upper";
-try {
-  if (localStorage.getItem("silbenwelt-modus") === "normal") modus = "normal";
-} catch (e) {}
-
-// Modus "nur 2 Buchstaben": nur Wörter, deren Silben alle genau 2 Buchstaben
-// haben (z. B. Kamel, Kanu, Apfel, Rakete).
-let nurZwei = false;
-try {
-  if (localStorage.getItem("silbenwelt-nur2") === "1") nurZwei = true;
-} catch (e) {}
-
-// Silbentrennung: "duden" (Rechtschreibung) oder "phon" (lautgetreu/phonetisch).
-let trennung = "duden";
-try {
-  if (localStorage.getItem("silbenwelt-trennung") === "phon") trennung = "phon";
-} catch (e) {}
-
-function wortliste() {
-  const L = WOERTER.map(w => ({
-    emoji: w.emoji,
-    word: w.word,
-    syl: (trennung === "phon" && w.syl2) ? w.syl2 : w.syl
-  }));
-  return nurZwei ? L.filter(w => w.syl.every(s => s.length === 2)) : L;
-}
-
-// Sterne, Konfetti, Long-Press-Reset und Sprachausgabe liegen in shared.js.
-
-const bild = document.getElementById("bild");
-const slotsEl = document.getElementById("slots");
-const kachelnEl = document.getElementById("kacheln");
-const erfolgEl = document.getElementById("erfolg");
 const sprachBtn = document.getElementById("sprachBtn");
-const modusBtn = document.getElementById("modusBtn");
-const silbenBtn = document.getElementById("silbenBtn");
-const gamiBtn = document.getElementById("gamiBtn");
-const trennBtn = document.getElementById("trennBtn");
-const levelInfo = document.getElementById("levelInfo");
-
-function darstellen(t) { return modus === "upper" ? t.toUpperCase() : t; }
-
-function mische(arr) { return arr.slice().sort(() => Math.random() - 0.5); }
-
-function ladeLevel(idx) {
-  const w = wortliste()[idx];
-  // Kacheln: korrekte Silben plus Ablenker, gemischt.
-  const pool = w.syl.slice();
-  const ablenker = mische(ABLENKER[sprache] || ABLENKER.de);
-  let i = 0;
-  while (pool.length < Math.min(w.syl.length + 2, 6)) {
-    const d = ablenker[i % ablenker.length]; i++;
-    if (!pool.some(p => p.toLowerCase() === d.toLowerCase())) pool.push(d);
-  }
-  kacheln = mische(pool);
-  gefüllt = []; gelöst = false; letzterTipp = null;
-  render();
-}
-
-function naechstesWort() {
-  const L = wortliste();
-  if (L.length <= 1) return; // Endlosschleife vermeiden
-  let next;
-  do { next = Math.floor(Math.random() * L.length); } while (next === level);
-  level = next;
-  ladeLevel(level);
-}
+const titelEl = document.getElementById("titel");
+const beschreibungEl = document.getElementById("beschreibung");
+const infoEl = document.getElementById("info");
+const auswahlEl = document.getElementById("auswahl");
+const repoLink = document.getElementById("repoLink");
 
 function render() {
-  const w = wortliste()[level];
-  bild.textContent = w.emoji;
-  slotsEl.innerHTML = "";
-  w.syl.forEach((syl, i) => {
-    const d = document.createElement("div");
-    const offen = i < gefüllt.length;
-    d.className = "slot" + (offen ? " gelöst" : "");
-    d.dataset.slot = i;
-    // Leere Slots zeigen nichts – die Lösung soll nicht vorab dastehen.
-    d.textContent = offen ? darstellen(syl) : "";
-    d.onclick = () => { if (offen) sprich(syl); };
-    slotsEl.appendChild(d);
-  });
-  kachelnEl.innerHTML = "";
-  if (!gelöst) {
-    kacheln.forEach((syl, idx) => {
-      const b = document.createElement("button");
-      b.className = "kachel" + (gefüllt.includes(idx) ? " benutzt" : "");
-      b.textContent = darstellen(syl);
-      b.onclick = () => tippe(idx, syl, b);
-      if (!gefüllt.includes(idx)) setupDrag(b, idx, syl);
-      kachelnEl.appendChild(b);
-    });
-  }
-  erfolgEl.className = gelöst ? "" : "versteckt";
-  if (gelöst) {
-    erfolgEl.innerHTML =
-      '<div class="wort">' + darstellen(w.word) + ' 🎉</div>' +
-      '<div class="lob">' + UIP[sprache].lob + '</div>';
-  }
   const t = UIP[sprache];
-  sprachBtn.textContent = t.sprachBtn;
-  renderSpiele();
-  modusBtn.textContent = modus === "upper" ? t.modusUpper : t.modusNormal;
-  silbenBtn.textContent = nurZwei ? t.silbenAn : t.silbenAus;
-  gamiBtn.textContent = gamification ? t.gamiAn : t.gamiAus;
-  trennBtn.textContent = trennung === "phon" ? t.trennPhon : t.trennDuden;
-  // Die Duden-Trennung ist deutsch-spezifisch: Button nur auf Deutsch zeigen.
-  trennBtn.style.display = sprache === "de" ? "" : "none";
-  levelInfo.textContent = t.wort + " " + (level + 1) + " / " + wortliste().length;
-}
-
-// Silbe in den nächsten freien Slot einsetzen (oder falsch schütteln).
-function platziere(idx, syl, el) {
-  const syls = wortliste()[level].syl;
-  const erwartet = syls[gefüllt.length];
-  // Case-insensitiv vergleichen: gleiche Silben (z. B. "Do"/"do" bei Dodo)
-  // sollen beide als richtig gelten.
-  if (syl.toLowerCase() === erwartet.toLowerCase()) {
-    gefüllt.push(idx);
-    if (gefüllt.length === syls.length) {
-      gelöst = true;
-      if (sternGewinnen()) {
-        bild.style.animation = "huepf .45s ease-out";
-        setTimeout(() => { bild.style.animation = ""; }, 500);
-        if (sterneGesamt % 5 === 0) { explosion(60, bild); konfetti(10); }
-        else konfetti(8);
-      }
-      sprich(wortliste()[level].word);
-      render();
-      setTimeout(naechstesWort, 2600);
-      return;
-    }
-    render();
-  } else {
-    el.classList.add("falsch");
-    setTimeout(() => el.classList.remove("falsch"), 500);
-  }
-}
-
-// Erster Tipp: Silbe nur vorlesen. Zweiter Tipp auf dieselbe Kachel
-// innerhalb kurzer Zeit: Silbe einsetzen (Doppelklick).
-function tippe(idx, syl, el) {
-  if (gelöst || gefüllt.includes(idx)) return;
-  if (el.dataset.suppress) return; // Klick direkt nach einem Drag ignorieren
-  const jetzt = Date.now();
-  const istDoppelt = letzterTipp && letzterTipp.idx === idx && jetzt - letzterTipp.zeit < 700;
-  if (!istDoppelt) {
-    sprich(syl);
-    letzterTipp = { idx, zeit: jetzt };
-    return;
-  }
-  letzterTipp = null;
-  platziere(idx, syl, el);
-}
-
-// Drag & Drop per Pointer Events (funktioniert mit Maus und Touch):
-// Kachel auf den nächsten leeren Slot ziehen → wird eingesetzt.
-function setupDrag(el, idx, syl) {
-  let startX = 0, startY = 0, ghost = null, dragging = false;
-  const slotAt = (e) => {
-    const t = document.elementFromPoint(e.clientX, e.clientY);
-    return t && t.closest ? t.closest(".slot") : null;
-  };
-  const zielMarkieren = (e) => {
-    slotsEl.querySelectorAll(".slot.ziel").forEach(x => x.classList.remove("ziel"));
-    const s = slotAt(e);
-    if (s && Number(s.dataset.slot) === gefüllt.length) s.classList.add("ziel");
-  };
-  el.addEventListener("pointerdown", (e) => {
-    if (gelöst || gefüllt.includes(idx)) return;
-    if (e.button !== 0) return; // nur linke Maustaste / Touch
-    startX = e.clientX; startY = e.clientY; dragging = false;
-    // Pointer-Capture: ohne das bekommt die Kachel bei der Maus keine
-    // pointermove/pointerup mehr, sobald der Zeiger das Element verlässt.
-    try { el.setPointerCapture(e.pointerId); } catch (err) {}
-  });
-  el.addEventListener("pointermove", (e) => {
-    if (gelöst || gefüllt.includes(idx)) return;
-    if ((e.buttons & 1) === 0) return; // nur bei gedrückter Maustaste / Finger
-    if (!dragging) {
-      if (Math.hypot(e.clientX - startX, e.clientY - startY) < 8) return;
-      dragging = true;
-      ghost = el.cloneNode(true);
-      ghost.classList.add("dragGhost");
-      ghost.textContent = ""; // Ghost bleibt leer – Silbe erst beim Loslassen sichtbar
-      ghost.style.width = el.offsetWidth + "px";
-      document.body.appendChild(ghost);
-    }
-    e.preventDefault();
-    ghost.style.left = (e.clientX - ghost.offsetWidth / 2) + "px";
-    ghost.style.top = (e.clientY - 30) + "px";
-    zielMarkieren(e);
-  });
-  el.addEventListener("pointerup", (e) => {
-    if (!dragging) return;
-    e.preventDefault();
-    const s = slotAt(e);
-    if (s && Number(s.dataset.slot) === gefüllt.length) {
-      platziere(idx, syl, el);
-    } else if (s) {
-      // Nicht der nächste freie Slot → schütteln.
-      el.classList.add("falsch");
-      setTimeout(() => el.classList.remove("falsch"), 500);
-    }
-    if (ghost) ghost.remove();
-    ghost = null; dragging = false;
-    slotsEl.querySelectorAll(".slot.ziel").forEach(x => x.classList.remove("ziel"));
-    el.dataset.suppress = "1"; // den Klick nach dem Drag unterdrücken
-    setTimeout(() => { delete el.dataset.suppress; }, 0);
-  });
-  el.addEventListener("pointercancel", () => {
-    if (ghost) ghost.remove();
-    ghost = null; dragging = false;
-    slotsEl.querySelectorAll(".slot.ziel").forEach(x => x.classList.remove("ziel"));
+  document.title = t.titel;
+  titelEl.textContent = t.titel;
+  beschreibungEl.textContent = t.beschreibung;
+  infoEl.textContent = t.info;
+  repoLink.textContent = t.repo;
+  sprachBtn.textContent = sprache === "de" ? "DE → EN" : "EN → DE";
+  auswahlEl.innerHTML = "";
+  AUSWAHL.forEach((g, i) => {
+    const b = document.createElement("button");
+    b.className = "spielKarte";
+    const sym = document.createElement("span");
+    sym.className = "symbol";
+    sym.textContent = g.symbol;
+    const txt = document.createElement("span");
+    const name = document.createElement("span");
+    name.className = "name";
+    name.textContent = t.games[i].name;
+    const sub = document.createElement("span");
+    sub.className = "sub";
+    sub.textContent = t.games[i].sub;
+    txt.appendChild(name);
+    txt.appendChild(sub);
+    b.appendChild(sym);
+    b.appendChild(txt);
+    b.onclick = () => { location.href = g.href; };
+    auswahlEl.appendChild(b);
   });
 }
 
-bild.onclick = () => sprich(wortliste()[level].word);
-
-modusBtn.onclick = () => {
-  modus = modus === "upper" ? "normal" : "upper";
-  try { localStorage.setItem("silbenwelt-modus", modus); } catch (e) {}
-  render();
-};
-
-silbenBtn.onclick = () => {
-  nurZwei = !nurZwei;
-  try { localStorage.setItem("silbenwelt-nur2", nurZwei ? "1" : "0"); } catch (e) {}
-  level = Math.floor(Math.random() * wortliste().length);
-  ladeLevel(level);
-};
-
-gamiBtn.onclick = () => {
-  gamification = !gamification;
-  try { localStorage.setItem("silbenwelt-gami", gamification ? "1" : "0"); } catch (e) {}
+sprachBtn.onclick = () => {
+  setSprache(sprache === "de" ? "en" : "de");
   render();
   renderSterne();
 };
 
-trennBtn.onclick = () => {
-  trennung = trennung === "duden" ? "phon" : "duden";
-  try { localStorage.setItem("silbenwelt-trennung", trennung); } catch (e) {}
-  level = Math.floor(Math.random() * wortliste().length);
-  ladeLevel(level);
-};
-
-sprachBtn.onclick = () => {
-  setSprache(sprache === "de" ? "en" : "de");
-  ladeWortliste().then(() => {
-    level = Math.floor(Math.random() * wortliste().length);
-    ladeLevel(level);
-    renderSterne();
-  });
-};
-
-document.documentElement.lang = sprache;
+// ---------- Start ----------
+setSprache(sprache); // setzt <html lang>
 initSterneReset();
 renderSterne();
-// Sofort ein zufaelliges Wort zeigen (nicht immer das erste = Banane).
-// Nach dem Laden der vollen Wortliste bleibt dasselbe Wort stehen
-// (Fallback-Woerter existieren in der vollen Liste) — kein Aufblitzen.
-level = Math.floor(Math.random() * wortliste().length);
-const startWort = wortliste()[level];
-ladeLevel(level);
-ladeWortliste().then(() => {
-  const L = wortliste();
-  let idx = L.findIndex(w => w.emoji === startWort.emoji && w.word.toLowerCase() === startWort.word.toLowerCase());
-  if (idx < 0) idx = Math.floor(Math.random() * L.length);
-  level = idx;
-  ladeLevel(level);
-});
+render();
 
 // PWA: Service Worker registrieren (offline, installierbar).
 if ("serviceWorker" in navigator) {
-  // updateViaCache "none": sw.js bei jedem Laden frisch vom Server holen,
-  // damit Updates sofort greifen und nicht bis zu 24h im HTTP-Cache haengen.
+  // updateViaCache "none": sw.js bei jedem Laden frisch vom Server holen.
   window.addEventListener("load", () =>
     navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }));
 }

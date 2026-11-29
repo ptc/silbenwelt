@@ -8,11 +8,12 @@ offline-fähig, installierbar. Plain HTML/CSS/JS — **kein Build, kein Framewor
 
 | Pfad | Bedeutung |
 |---|---|
-| `index.html` | Silben-Modul. Genau ein Inline-`<script>` plus `<script src="./shared.js">` |
-| `1x1.html` | 1×1-Modul (gleicher Aufbau wie index.html) |
+| `index.html` | **Startseite/Einstiegspunkt**: Spielauswahl als große Kacheln, Footer mit Links (GitHub + ptch.de). Genau ein Inline-`<script>` plus `shared.js` |
+| `silben.html` | Silben-Modul (früher index.html), Inline-`<script>` plus `shared.js` + `spiele.js` |
+| `1x1.html` | 1×1-Modul (gleicher Aufbau wie silben.html) |
 | `1plus1.html` | 1+1-Modul (Addition; Hilfe: zwei Züge mit je einem Waggon) |
 | `shared.js` | Gemeinsame Basis aller Module: Sprache, TTS (`sprich`), Zahlenwörter 1–100 (`zahlWort`), Sterne/Konfetti (`sternGewinnen`, `renderSterne`, `initSterneReset`), UI-Basis (`UI`) |
-| `spiele.js` | Spielauswahl: rendert die Leiste `#spiele` (unten, fest), Navigation + aktiv-Markierung am Dateinamen; in jede Seite nach `shared.js` einbinden und in `render()` `renderSpiele()` aufrufen |
+| `spiele.js` | Spielauswahl: rendert die Leiste `#spiele` (unten, fest) auf den Spielseiten, Navigation + aktiv-Markierung am Dateinamen (`silben.html`/`1x1.html`/`1plus1.html`; auf `index.html` kein aktiv); in jede Spielseite nach `shared.js` einbinden und in `render()` `renderSpiele()` aufrufen |
 | `words.de.json` / `words.en.json` | Wortlisten, **kompakt: ein Wort pro Zeile**. Parität Pflicht: gleiche Emojis, gleiche Reihenfolge |
 | `manifest.webmanifest`, `icons/` | PWA-Metadaten und Icons |
 | `sw.js` | Service Worker, cache-first. ASSETS-Liste + Cache-Version (`silbenwelt-vN`) |
@@ -29,7 +30,7 @@ offline-fähig, installierbar. Plain HTML/CSS/JS — **kein Build, kein Framewor
 - **PWA/Service Worker:** Bei jedem Deploy Cache-Version in `sw.js` erhöhen (`silbenwelt-v1` → v2 …) und neue Dateien in `ASSETS` eintragen, sonst hängen alte Caches.
 - **Kein Dark Patterns:** keine Timer, keine Streak-Druck, keine Bestrafung; Gamification (Sterne/Konfetti) ist abschaltbar und per Long-Press auf die Sternleiste zurücksetzbar.
 - **UI-Stil:** Oben `#einstellungen` (Sprache, Modus, Sterne …), **unten** die feste Spielauswahl-Leiste `#spiele` (eigene Pills, aktuelles Spiel `.aktiv`, Logik in `spiele.js`). Pills responsiv mit `clamp()`, Kacheln mit `border-bottom`-3D-Effekt, falsche Eingabe schüttelt (`shake`), Slots zeigen Lösungen erst nach dem Einsetzen. `body` hat unten Padding, damit die feste Leiste nichts verdeckt.
-- **Neues Modul:** eigener HTML-Seite nach Muster `docs/1x1-plan.md` — `shared.js` einbinden, Seite in `sw.js` ASSETS + Cache bumpen, Verlinkung als Button in der `index.html`-Einstellungsleiste.
+- **Neues Modul:** eigene HTML-Seite nach Muster `docs/1x1-plan.md` — `shared.js` + `spiele.js` einbinden, Seite in `sw.js` ASSETS + Cache bumpen, in `spiele.js` (`SPIELE`) und auf der Startseite (`index.html`, `AUSWAHL`) eintragen.
 
 ## Deploy
 

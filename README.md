@@ -4,7 +4,7 @@ Ein browserbasiertes Lesespiel für Kinder ab etwa 6 Jahren, die schon einzelne 
 
 ## Starten
 
-Die Datei `index.html` in einem beliebigen Browser öffnen (Doppelklick). Keine Installation, kein Server, kein Internet nötig. Läuft auch auf Tablet und Smartphone.
+Die Datei `index.html` in einem beliebigen Browser öffnen (Doppelklick) — das ist die Startseite mit der Spielauswahl. Keine Installation, kein Server, kein Internet nötig. Läuft auch auf Tablet und Smartphone. Links im Footer: Quellcode auf GitHub und ptch.de.
 
 ## So wird gespielt
 
@@ -19,7 +19,8 @@ Die Datei `index.html` in einem beliebigen Browser öffnen (Doppelklick). Keine 
 
 - Oben links kann zwischen Großbuchstaben (ABC, Standard für Anfänger) und normaler Schreibweise (Abc) umgeschaltet werden. Die Auswahl wird im Browser gespeichert.
 - Über den Sprach-Button (DE → EN) wechselt die App zwischen Deutsch und Englisch: Wortliste, alle Texte und die Sprachausgabe (de-DE / en-US) schalten mit um. Die Auswahl wird im Browser gespeichert.
-- Über die Buttons **„1×1"** und **„1+1"** kommen man zu den Rechen-Modulen (`1x1.html`, `1plus1.html`, Plan in `docs/1x1-plan.md`): adaptive Aufgaben bis 10×10 bzw. 10+10, Onscreen-Tastatur (0–9, ⌫ rot, ✓ grün) im Kachel-Stil und Zug-Hilfe (Mal: a Waggons à b Kringel; Plus: zwei Züge mit je einem Waggon à a bzw. b Kringel). Die Stufe passt sich dem Erfolg an (Start 3, max 10) und wird gespeichert; Sterne werden mit dem Silben-Modul geteilt.
+- **Spiele:** Silben (`silben.html`), Mal (`1x1.html`) und Plus (`1plus1.html`, Plan in `docs/1x1-plan.md`). Auswahl auf der Startseite (`index.html`) oder unten über die Spielauswahl-Leiste (`spiele.js`) auf den Spielseiten.
+- Die Rechen-Module: adaptive Aufgaben bis 10×10 bzw. 10+10, Onscreen-Tastatur (0–9, ⌫ rot, ✓ grün) im Kachel-Stil und Zug-Hilfe (Mal: a Waggons à b Kringel; Plus: zwei Züge mit je einem Waggon à a bzw. b Kringel). Die Stufe passt sich dem Erfolg an (Start 3, max 10) und wird gespeichert; Sterne werden mit allen Modulen geteilt.
 - Die Wortlisten liegen in `words.de.json` und `words.en.json` und können frei erweitert werden: pro Eintrag Bild (Emoji), Wort und Silben. Beide Dateien müssen dieselben Emojis in derselben Reihenfolge haben (`tools/check_syl.py` prüft das). Die Wörter kommen in zufälliger Reihenfolge, nie zweimal hintereinander dasselbe.
 
 ## Pädagogischer Hintergrund
