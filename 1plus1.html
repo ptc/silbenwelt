@@ -20,15 +20,18 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: 16px; user-select: none;
   }
-  #einstellungen {
+  #topbar {
     position: absolute; top: 12px; left: 12px; right: 12px;
     display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
   }
-  #sprachBtn, #zurueckBtn, #zugBtn, #modBtn {
+  #einstellungen { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1; }
+  #spiele { display: flex; gap: 8px; }
+  #topbar button {
     border: none; background: rgba(255,255,255,.7); padding: 8px 16px;
     border-radius: 999px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.1);
     font-weight: 600; color: #64748b; white-space: nowrap;
   }
+  #spiele button.aktiv { background: #fbbf24; color: #fff; cursor: default; }
   #levelInfo { margin-left: auto; font-weight: 600; color: #64748b; }
   #sterne { display: flex; gap: 6px; font-size: 28px; margin-bottom: 4px; }
   #sterne .stern { opacity: .3; filter: grayscale(1); }
@@ -86,13 +89,13 @@
   @keyframes fallen { to { transform: translateY(110vh) rotate(360deg); } }
   @media (max-width: 380px) {
     #zaehler { display: none; }
-    #sprachBtn, #zurueckBtn, #zugBtn, #modBtn { padding: 6px 10px; font-size: 13px; }
+    #topbar button { padding: 6px 10px; font-size: 13px; }
   }
   /* Landscape (z. B. Telefon quer): kompakte Hoehen, alles passt ohne Scrollen. */
   @media (orientation: landscape) and (max-height: 520px) {
     body { padding: 44px 12px 8px; justify-content: flex-start; }
-    #einstellungen { top: 6px; left: 8px; right: 8px; gap: 6px; }
-    #sprachBtn, #zurueckBtn, #zugBtn, #modBtn { padding: 5px 12px; font-size: 13px; }
+    #topbar { top: 6px; left: 8px; right: 8px; gap: 6px; }
+    #topbar button { padding: 5px 12px; font-size: 13px; }
     #levelInfo { font-size: 13px; }
     #sterne { font-size: 20px; margin-bottom: 2px; }
     #zaehler { display: none; }
@@ -112,12 +115,17 @@
 </style>
 </head>
 <body>
-  <div id="einstellungen">
-    <button id="sprachBtn"></button>
-    <button id="zurueckBtn"></button>
-    <button id="zugBtn"></button>
-    <button id="modBtn"></button>
-    <div id="levelInfo"></div>
+  <div id="topbar">
+    <div id="einstellungen">
+      <button id="sprachBtn"></button>
+      <button id="zugBtn"></button>
+      <div id="levelInfo"></div>
+    </div>
+    <div id="spiele">
+      <button id="spielSilbenBtn"></button>
+      <button id="spiel1x1Btn"></button>
+      <button id="spiel1plus1Btn" class="aktiv"></button>
+    </div>
   </div>
   <div id="sterne"></div>
   <div id="zaehler"></div>
@@ -135,22 +143,20 @@ const UIP = {
   de: {
     titel: "Kleines 1+1",
     sprachBtn: "DE → EN",
-    zurueck: "🧩 Silben",
-    mod: "1×1",
     zugAn: "Züge: an", zugAus: "Züge: aus",
     stufe: "Stufe",
     plus: " plus ",
-    lob: "Super!"
+    lob: "Super!",
+    spiel: "Silben"
   },
   en: {
     titel: "Addition",
     sprachBtn: "EN → DE",
-    zurueck: "🧩 Syllables",
-    mod: "1×1",
     zugAn: "Trains: on", zugAus: "Trains: off",
     stufe: "Level",
     plus: " plus ",
-    lob: "Great!"
+    lob: "Great!",
+    spiel: "Syllables"
   }
 };
 
@@ -174,9 +180,10 @@ const eingabeEl = document.getElementById("eingabe");
 const zugEl = document.getElementById("zug");
 const tastenEl = document.getElementById("tasten");
 const sprachBtn = document.getElementById("sprachBtn");
-const zurueckBtn = document.getElementById("zurueckBtn");
 const zugBtn = document.getElementById("zugBtn");
-const modBtn = document.getElementById("modBtn");
+const spielSilbenBtn = document.getElementById("spielSilbenBtn");
+const spiel1x1Btn = document.getElementById("spiel1x1Btn");
+const spiel1plus1Btn = document.getElementById("spiel1plus1Btn");
 const levelInfo = document.getElementById("levelInfo");
 
 function stufeSpeichern() {
@@ -272,9 +279,10 @@ function render() {
     tastenEl.appendChild(kb);
   });
   sprachBtn.textContent = t.sprachBtn;
-  zurueckBtn.textContent = t.zurueck;
-  modBtn.textContent = t.mod;
   zugBtn.textContent = zugSichtbar ? t.zugAn : t.zugAus;
+  spielSilbenBtn.textContent = "🧩 " + t.spiel;
+  spiel1x1Btn.textContent = "1×1";
+  spiel1plus1Btn.textContent = "1+1";
   levelInfo.textContent = t.stufe + " " + stufe + " / 10";
 }
 
@@ -286,8 +294,8 @@ sprachBtn.onclick = () => {
   sprich(aufgabeText());
 };
 
-zurueckBtn.onclick = () => { location.href = "./index.html"; };
-modBtn.onclick = () => { location.href = "./1x1.html"; };
+spielSilbenBtn.onclick = () => { location.href = "./index.html"; };
+spiel1x1Btn.onclick = () => { location.href = "./1x1.html"; };
 
 zugBtn.onclick = () => {
   zugSichtbar = !zugSichtbar;

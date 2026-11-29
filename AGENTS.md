@@ -27,7 +27,7 @@ offline-fähig, installierbar. Plain HTML/CSS/JS — **kein Build, kein Framewor
 - **`file://` muss funktionieren:** Wortlisten per `fetch` mit eingebautem Fallback (Mini-Liste pro Sprache). Das 1×1 braucht kein JSON.
 - **PWA/Service Worker:** Bei jedem Deploy Cache-Version in `sw.js` erhöhen (`silbenwelt-v1` → v2 …) und neue Dateien in `ASSETS` eintragen, sonst hängen alte Caches.
 - **Kein Dark Patterns:** keine Timer, keine Streak-Druck, keine Bestrafung; Gamification (Sterne/Konfetti) ist abschaltbar und per Long-Press auf die Sternleiste zurücksetzbar.
-- **UI-Stil:** Einstellungsleiste oben als Pill-Buttons (`#einstellungen`), responsiv mit `clamp()`, Kacheln mit `border-bottom`-3D-Effekt, falsche Eingabe schüttelt (`shake`), Slots zeigen Lösungen erst nach dem Einsetzen.
+- **UI-Stil:** Oben eine `#topbar` mit zwei getrennten Bereichen: `#einstellungen` (Sprache, Modus, Sterne …) und `#spiele` (Spielauswahl als eigene Pill-Gruppe rechts, aktuelles Spiel hat `.aktiv`). Pills responsiv mit `clamp()`, Kacheln mit `border-bottom`-3D-Effekt, falsche Eingabe schüttelt (`shake`), Slots zeigen Lösungen erst nach dem Einsetzen.
 - **Neues Modul:** eigener HTML-Seite nach Muster `docs/1x1-plan.md` — `shared.js` einbinden, Seite in `sw.js` ASSETS + Cache bumpen, Verlinkung als Button in der `index.html`-Einstellungsleiste.
 
 ## Deploy
