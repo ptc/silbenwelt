@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Silbenwelt</title>
-<link rel="manifest" href="./manifest.webmanifest?v=30" />
+<link rel="manifest" href="./manifest.webmanifest?v=31" />
 <meta name="theme-color" content="#bae6fd" />
 <meta name="description" content="Silbenwelt: Lesespiele für Kinder ab 6 – Wörter aus Silben legen, kleines 1×1 und 1+1 üben. Auf Deutsch und Englisch, als PWA offline spielbar." />
 <meta name="keywords" content="Lesespiel, Kinder, Silben, Lesen lernen, Grundschule, 1x1, 1+1, Mathe, Rechen, PWA, offline, bilingual, Deutsch, Englisch" />
@@ -25,8 +25,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Silbenwelt" />
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=30" />
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=30" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=31" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=31" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -66,8 +66,8 @@
   #beschreibung { font-size: clamp(16px, 5vw, 20px); font-weight: 600; color: #475569; margin-bottom: 24px; }
   #mitte { display: flex; flex-direction: column; align-items: center; width: 100%; }
   #info { max-width: min(420px, 100%); text-align: center; color: #64748b; font-size: 13px; margin: 20px 0 0; }
-  #auswahl { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; width: min(440px, 100%); }
-  .spielKarte { flex: 1 1 40%; min-width: 150px; }
+  #auswahl { display: flex; flex-direction: column; justify-content: center; gap: 14px; width: min(360px, 100%); }
+  .spielKarte { flex: none; width: 100%; min-width: 0; }
   .spielKarte {
     display: flex; align-items: center; gap: 16px; padding: 16px 20px; text-align: left;
     font-family: inherit; font-size: clamp(24px, 7vw, 30px); font-weight: 800; color: #fff;
@@ -76,7 +76,7 @@
   }
   .spielKarte:active { border-bottom-width: 4px; transform: translateY(4px); }
   .spielKarte .symbol { font-size: clamp(32px, 9vw, 44px); }
-  .spielKarte .name { display: block; }
+  .spielKarte .name { display: block; overflow-wrap: anywhere; }
   .spielKarte .sub { display: block; font-size: 14px; font-weight: 600; opacity: .85; overflow-wrap: break-word; }
   .spielKarte > span:last-child { min-width: 0; }
   #footer {
@@ -132,7 +132,7 @@
     <a id="homeLink" href="https://ptch.de" target="_blank" rel="noopener">ptch.de</a>
   </footer>
 
-<script src="./shared.js?v=30"></script>
+<script src="./shared.js?v=31"></script>
 <script>
 "use strict";
 
