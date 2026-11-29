@@ -5,6 +5,7 @@ Aufruf: python3 -c "exec(open('tools/gen_icons.py').read())"
 import zlib, struct, os
 
 OUT = "/Users/ptc/dev/silbenwelt"
+os.makedirs(os.path.join(OUT, "icons"), exist_ok=True)
 S = 1024  # Render-Auflösung, wird per Box-Filter heruntergerechnet
 
 TOP = (186, 230, 253)      # #bae6fd
@@ -104,8 +105,8 @@ def write_png(path, img, size):
 
 
 img = render(maskable=False)
-write_png(os.path.join(OUT, "favicon-32.png"), img, 32)
-write_png(os.path.join(OUT, "apple-touch-icon.png"), img, 180)
-write_png(os.path.join(OUT, "icon-192.png"), img, 192)
-write_png(os.path.join(OUT, "icon-512.png"), img, 512)
-write_png(os.path.join(OUT, "icon-512-maskable.png"), render(maskable=True), 512)
+write_png(os.path.join(OUT, "icons", "favicon-32.png"), img, 32)
+write_png(os.path.join(OUT, "icons", "apple-touch-icon.png"), img, 180)
+write_png(os.path.join(OUT, "icons", "icon-192.png"), img, 192)
+write_png(os.path.join(OUT, "icons", "icon-512.png"), img, 512)
+write_png(os.path.join(OUT, "icons", "icon-512-maskable.png"), render(maskable=True), 512)

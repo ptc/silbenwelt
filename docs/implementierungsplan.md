@@ -70,11 +70,11 @@ Ein Motiv, mehrere Größen (Quelle z. B. „🧱“/„Aa" auf Verlauf `#bae6fd
 
 | Datei | Größe | Zweck |
 |---|---|---|
-| `favicon-32.png` | 32×32 | Browser-Tab |
-| `apple-touch-icon.png` | 180×180 | iOS Home-Bildschirm (nicht komprimiert, kein Transparenz-Alpha nötig) |
-| `icon-192.png` | 192×192 | Android/PWA klein |
-| `icon-512.png` | 512×512 | PWA groß |
-| `icon-512-maskable.png` | 512×512 | Android-Maskable (Motiv mit ~20 % Innenabstand, damit nichts abgeschnitten wird) |
+| `icons/favicon-32.png` | 32×32 | Browser-Tab |
+| `icons/apple-touch-icon.png` | 180×180 | iOS Home-Bildschirm (nicht komprimiert, kein Transparenz-Alpha nötig) |
+| `icons/icon-192.png` | 192×192 | Android/PWA klein |
+| `icons/icon-512.png` | 512×512 | PWA groß |
+| `icons/icon-512-maskable.png` | 512×512 | Android-Maskable (Motiv mit ~20 % Innenabstand, damit nichts abgeschnitten wird) |
 
 Erzeugung ohne Grafikprogramm: `sips` (macOS) von einem 1024×1024-PNG, oder SVG + `rsvg-convert`. Kein Tool nötig: Emoji als SVG rendern und konvertieren.
 
