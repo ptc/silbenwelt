@@ -6,13 +6,10 @@ import re
 
 import pyphen
 
+import json
+
 D = pyphen.Pyphen(lang="de_DE")
-HTML = open("index.html").read()
-CODE = re.search(r"<script>(.*?)</script>", HTML, re.S).group(1)
-WM = re.search(r"const WOERTER = (\[[\s\S]*?\]);", CODE).group(1)
-WM = re.sub(r"(?m)^\s*//.*$", "", WM)  # JS-Kommentare entfernen
-WM = re.sub(r"\b(emoji|word|syl|syl2)\s*:", r'"\1":', WM)  # JS-Keys -> Python-Strings
-WOERTER = eval(WM)
+WOERTER = json.load(open("woerter.json"))  # Wortliste liegt in woerter.json
 
 bad = []
 join_bad = []
