@@ -76,6 +76,28 @@
     #zaehler { display: none; }
     #sprachBtn, #mod1x1Btn, #modusBtn, #silbenBtn, #gamiBtn, #trennBtn { padding: 6px 10px; font-size: 13px; }
   }
+  /* Landscape (z. B. Telefon quer): kompakte Hoehen, alles passt ohne Scrollen. */
+  @media (orientation: landscape) and (max-height: 520px) {
+    body { padding: 44px 12px 8px; justify-content: flex-start; }
+    #einstellungen { top: 6px; left: 8px; right: 8px; gap: 6px; }
+    #sprachBtn, #mod1x1Btn, #modusBtn, #silbenBtn, #gamiBtn, #trennBtn { padding: 5px 12px; font-size: 13px; }
+    #levelInfo { font-size: 13px; }
+    #sterne { font-size: 20px; margin-bottom: 2px; }
+    #zaehler { display: none; }
+    #bild { font-size: clamp(36px, 16vh, 64px); }
+    #slots { margin-bottom: 10px; gap: 8px; }
+    .slot {
+      width: clamp(56px, 16vh, 88px); height: clamp(40px, 13vh, 64px);
+      font-size: clamp(16px, 5vh, 24px); border-width: 3px; border-radius: 10px;
+    }
+    #kacheln { gap: 8px; }
+    .kachel {
+      font-size: clamp(16px, 5vh, 24px); padding: 6px 14px;
+      border-bottom-width: 6px; border-radius: 10px;
+    }
+    #erfolg .wort { font-size: clamp(24px, 8vh, 36px); }
+    #erfolg .lob { font-size: 14px; }
+  }
 </style>
 </head>
 <body>

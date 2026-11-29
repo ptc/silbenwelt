@@ -87,6 +87,26 @@
     #zaehler { display: none; }
     #sprachBtn, #zurueckBtn, #zugBtn { padding: 6px 10px; font-size: 13px; }
   }
+  /* Landscape (z. B. Telefon quer): kompakte Hoehen, alles passt ohne Scrollen. */
+  @media (orientation: landscape) and (max-height: 520px) {
+    body { padding: 44px 12px 8px; justify-content: flex-start; }
+    #einstellungen { top: 6px; left: 8px; right: 8px; gap: 6px; }
+    #sprachBtn, #zurueckBtn, #zugBtn { padding: 5px 12px; font-size: 13px; }
+    #levelInfo { font-size: 13px; }
+    #sterne { font-size: 20px; margin-bottom: 2px; }
+    #zaehler { display: none; }
+    #aufgabe { font-size: clamp(28px, 12vh, 48px); margin-bottom: 6px; }
+    #eingabe {
+      min-width: clamp(100px, 30vw, 160px); min-height: clamp(40px, 12vh, 60px);
+      font-size: clamp(24px, 8vh, 36px); margin-bottom: 10px; border-width: 3px; padding: 0 18px;
+    }
+    #zug { min-height: 36px; margin-bottom: 10px; gap: 6px; }
+    #zug .lok { font-size: clamp(24px, 9vh, 36px); }
+    #zug .wagon { padding: 4px 6px; border-width: 2px; border-radius: 8px; }
+    #zug .wagon i { width: clamp(10px, 3.5vh, 14px); height: clamp(10px, 3.5vh, 14px); }
+    #tasten { grid-template-columns: repeat(3, clamp(56px, 16vh, 84px)); gap: 8px; }
+    .taste { height: clamp(40px, 12vh, 60px); font-size: clamp(18px, 5.5vh, 26px); border-bottom-width: 6px; border-radius: 10px; }
+  }
 </style>
 </head>
 <body>
