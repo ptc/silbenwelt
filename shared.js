@@ -4,7 +4,7 @@
 
 // Deploy-Versionsnummer: muss identisch sein mit der Cache-Version in sw.js
 // (silbenwelt-vN) und den ?v=N-Querystrings in allen HTML-Dateien.
-const VERSION = "15";
+const VERSION = "16";
 
 // ---------- Sprache ----------
 // "de" oder "en". Wird in localStorage geteilt, damit alle Module mitziehen.
@@ -168,4 +168,18 @@ function explosion(anzahl, el) {
     document.body.appendChild(k);
     setTimeout(() => k.remove(), 3800);
   }
+}
+
+// ---------- SW-Update ----------
+// Nach einem Service-Worker-Update laeuft die aktuelle Seite noch mit den alten
+// JS-Dateien. Einmal automatisch neu laden, sobald der neue SW die Kontrolle
+// uebernimmt (controllerchange), damit Aenderungen sofort sichtbar sind.
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    try {
+      if (sessionStorage.getItem("silbenwelt-sw-reloaded")) return; // nur einmal pro Tab
+      sessionStorage.setItem("silbenwelt-sw-reloaded", "1");
+    } catch (e) {}
+    location.reload();
+  });
 }
