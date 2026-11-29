@@ -46,16 +46,25 @@
   #modusBtn { left: 24px; }
   #silbenBtn { left: 50%; transform: translateX(-50%); }
   #levelInfo { right: 24px; }
+  #sterne { display: flex; gap: 6px; font-size: 28px; margin-bottom: 4px; }
+  #sterne .stern { opacity: .3; filter: grayscale(1); }
+  #sterne .stern.voll { opacity: 1; filter: none; animation: pop .3s ease-out; }
+  #zaehler { font-size: 14px; font-weight: 600; color: #64748b; margin-bottom: 16px; }
+  .konfetti { position: fixed; top: -40px; z-index: 2000; pointer-events: none; animation: fallen linear forwards; }
   .versteckt { display: none; }
   @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
   @keyframes pop { 0%{transform:scale(.5);opacity:0} 100%{transform:scale(1);opacity:1} }
   @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  @keyframes huepf { 0%{transform:scale(1)} 40%{transform:scale(1.25) rotate(-6deg)} 100%{transform:scale(1)} }
+  @keyframes fallen { to { transform: translateY(110vh) rotate(360deg); } }
 </style>
 </head>
 <body>
   <button id="modusBtn"></button>
   <button id="silbenBtn"></button>
   <div id="levelInfo"></div>
+  <div id="sterne"></div>
+  <div id="zaehler"></div>
   <div id="bild"></div>
   <div id="slots"></div>
   <div id="kacheln"></div>
@@ -232,6 +241,78 @@ function wortliste() {
   return nurZwei ? WOERTER.filter(w => w.syl.every(s => s.length === 2)) : WOERTER;
 }
 
+// ---------- Sterne & Konfetti ----------
+// Reine Erfolgsanzeige, lokal gespeichert, ohne Dark Patterns:
+// keine Timer, keine Streaks, keine Bestrafung, alles löschbar.
+let sterneGesamt = 0;
+let heute = { datum: "", n: 0 };
+try {
+  sterneGesamt = parseInt(localStorage.getItem("silbenwelt-sterne") || "0", 10) || 0;
+  const h = JSON.parse(localStorage.getItem("silbenwelt-heute") || "null");
+  const heuteStr = new Date().toISOString().slice(0, 10);
+  heute = (h && h.datum === heuteStr) ? h : { datum: heuteStr, n: 0 };
+} catch (e) {}
+
+const sterneEl = document.getElementById("sterne");
+const zaehlerEl = document.getElementById("zaehler");
+
+function renderSterne() {
+  sterneEl.innerHTML = "";
+  const voll = sterneGesamt % 5;
+  for (let i = 0; i < 5; i++) {
+    const s = document.createElement("span");
+    s.className = "stern" + (i < voll ? " voll" : "");
+    s.textContent = "⭐";
+    sterneEl.appendChild(s);
+  }
+  zaehlerEl.textContent = "⭐ gesamt: " + sterneGesamt + " · heute gelöst: " + heute.n;
+}
+
+function konfetti(anzahl) {
+  const symbole = ["⭐", "🎉", "🌟", "🎈", "🦄"];
+  for (let i = 0; i < anzahl; i++) {
+    const k = document.createElement("span");
+    k.className = "konfetti";
+    k.textContent = symbole[Math.floor(Math.random() * symbole.length)];
+    k.style.left = Math.random() * 100 + "vw";
+    k.style.fontSize = (20 + Math.random() * 20) + "px";
+    k.style.animationDuration = (1.2 + Math.random() * 1.2) + "s";
+    document.body.appendChild(k);
+    setTimeout(() => k.remove(), 2600);
+  }
+}
+
+function sternGewinnen() {
+  sterneGesamt++;
+  const heuteStr = new Date().toISOString().slice(0, 10);
+  if (heute.datum !== heuteStr) heute = { datum: heuteStr, n: 0 };
+  heute.n++;
+  try {
+    localStorage.setItem("silbenwelt-sterne", String(sterneGesamt));
+    localStorage.setItem("silbenwelt-heute", JSON.stringify(heute));
+  } catch (e) {}
+  renderSterne();
+  bild.style.animation = "huepf .45s ease-out";
+  setTimeout(() => { bild.style.animation = ""; }, 500);
+  konfetti(sterneGesamt % 5 === 0 ? 24 : 8);
+}
+
+// Long-Press auf die Sternleiste setzt Sterne zurück (Eltern-Kontrolle).
+let resetTimer = null;
+sterneEl.addEventListener("pointerdown", () => {
+  resetTimer = setTimeout(() => {
+    sterneGesamt = 0; heute.n = 0;
+    try {
+      localStorage.setItem("silbenwelt-sterne", "0");
+      localStorage.setItem("silbenwelt-heute", JSON.stringify(heute));
+    } catch (e) {}
+    renderSterne();
+  }, 1200);
+});
+["pointerup", "pointerleave", "pointercancel"].forEach(ev =>
+  sterneEl.addEventListener(ev, () => clearTimeout(resetTimer))
+);
+
 const bild = document.getElementById("bild");
 const slotsEl = document.getElementById("slots");
 const kachelnEl = document.getElementById("kacheln");
@@ -252,7 +333,7 @@ function ladeLevel(idx) {
   let i = 0;
   while (pool.length < Math.min(w.syl.length + 2, 6)) {
     const d = ablenker[i % ablenker.length]; i++;
-    if (!pool.includes(d)) pool.push(d);
+    if (!pool.some(p => p.toLowerCase() === d.toLowerCase())) pool.push(d);
   }
   kacheln = mische(pool);
   gefüllt = []; gelöst = false; letzterTipp = null;
@@ -307,10 +388,13 @@ function render() {
 function platziere(idx, syl, el) {
   const syls = wortliste()[level].syl;
   const erwartet = syls[gefüllt.length];
-  if (syl === erwartet) {
+  // Case-insensitiv vergleichen: gleiche Silben (z. B. "Do"/"do" bei Dodo)
+  // sollen beide als richtig gelten.
+  if (syl.toLowerCase() === erwartet.toLowerCase()) {
     gefüllt.push(idx);
     if (gefüllt.length === syls.length) {
       gelöst = true;
+      sternGewinnen();
       sprich(wortliste()[level].word);
       render();
       setTimeout(naechstesWort, 2600);
@@ -416,6 +500,7 @@ silbenBtn.onclick = () => {
   ladeLevel(level);
 };
 
+renderSterne();
 ladeLevel(level);
 </script>
 </body>
