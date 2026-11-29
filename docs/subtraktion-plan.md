@@ -128,3 +128,22 @@ blinkt. Das Kind tippt auf dem Zahlenfeld, wie viele Etagen zu fahren sind.
   Etage außerhalb → `.fehler` blinkt, Figur steigt aus und zurück; danach Eingabe
   noch da, nächster richtiger Versuch → normaler Ablauf.
 - `node --check`, Version bumpen (CACHE + `VERSION` + `?v=`).
+
+## Status: implementiert vs. offen
+
+| Feature | Status | Bemerkung |
+|---|---|---|
+| Haus mit 9 Etagen (5 OG … EG … 3 Keller) | implementiert | Etagen 5 bis −3, Nummer links an der Wand (rechtsbündig) |
+| Ziel-Etage blinkt | implementiert | weiches Blinken, 1.2 s |
+| Aufgabe `a − _ = b` / `a + _ = b` mit inline-Eingabefeld | implementiert | Feld sitzt direkt an der `_`-Stelle |
+| Figur fährt etagenweise, steigt ein/aus | implementiert | ~0.48 s pro Etage |
+| Geschenk in Ziel-Etage, wird nach Aussteigen eingesammelt | implementiert | Figur trägt danach kurz 🧍🎁 |
+| Nächste Aufgabe startet vom letzten Standort | implementiert | |
+| Stufe = max. Fahrtweite (1–8, Start 2), adaptiv | implementiert | 3 richtige → hoch, 2 falsche → runter, in `subtraktion-stufe` |
+| Falsche Eingabe: Shake, Eingabe bleibt zur Korrektur | implementiert | |
+| Sterne/Gamification-Button (an/aus) | implementiert | `silbenwelt-gami`, systemweit wie Silbenspiel |
+| Deutsch/Englisch per Button | implementiert | TTS de-DE/en-US |
+| Haus-Optik: Dach, schmal, Umgebung (EG Wiese + Bäume, Keller Erde) | implementiert | außerhalb des Gebäudes |
+| Spieleleiste mit „1-1", Kachel auf Startseite | implementiert | `spiele.js`, `index.html` |
+| **Advanced-Modus: Zeichen (−/+) + Distanz selbst wählen** | **offen** | siehe „Zusatz-Features" oben |
+| **Fehlfahrt bei falscher Zahl: falsche Etage, suchen, zurückfahren** | **offen** | inkl. rot blinken, wenn Etage nicht existiert |
