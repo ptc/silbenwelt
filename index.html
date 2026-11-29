@@ -559,6 +559,11 @@ gamiBtn.onclick = () => {
 
 renderSterne();
 ladeLevel(level);
+
+// PWA: Service Worker registrieren (offline, installierbar).
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
+}
 </script>
 </body>
 </html>
