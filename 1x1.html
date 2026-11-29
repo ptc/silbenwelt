@@ -289,7 +289,9 @@ neueAufgabe();
 
 // PWA: Service Worker registrieren (offline, installierbar).
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
+  // updateViaCache "none": sw.js bei jedem Laden frisch vom Server holen.
+  window.addEventListener("load", () =>
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }));
 }
 </script>
 </body>

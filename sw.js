@@ -1,6 +1,6 @@
 // Silbenwelt Service Worker: cache-first, offline-fähig.
-// Bei neuem Deploy Cache-Version erhoehen (v1 -> v2 ...).
-const CACHE = "silbenwelt-v5";
+// Bei neuem Deploy Cache-Version erhoehen (v1 -> v6 ...).
+const CACHE = "silbenwelt-v6";
 const ASSETS = [
   "./",
   "./index.html",
@@ -18,7 +18,12 @@ const ASSETS = [
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting())
+    // Assets einzeln cachen: ein fehlendes/noch nicht hochgeladenes Asset darf
+    // nicht das ganze Install fehlschlagen lassen (sonst bleibt der alte
+    // Service Worker ewig aktiv und die App hängt auf einer Stale-Cache-Seite).
+    caches.open(CACHE)
+      .then((c) => Promise.all(ASSETS.map((a) => c.add(a).catch(() => null))))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -34,9 +39,11 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   e.respondWith(
     caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
-      // neue Dateien dynamisch cachen (außerhalb der ASSETS-Liste)
-      const copy = res.clone();
-      caches.open(CACHE).then((c) => c.put(e.request, copy));
+      // neue Dateien dynamisch cachen (nur erfolgreiche Antworten, keine 404s)
+      if (res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(e.request, copy));
+      }
       return res;
     }).catch(() => caches.match("./index.html")))
   );

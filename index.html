@@ -469,7 +469,10 @@ ladeWortliste().then(() => {
 
 // PWA: Service Worker registrieren (offline, installierbar).
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
+  // updateViaCache "none": sw.js bei jedem Laden frisch vom Server holen,
+  // damit Updates sofort greifen und nicht bis zu 24h im HTTP-Cache haengen.
+  window.addEventListener("load", () =>
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }));
 }
 </script>
 </body>
