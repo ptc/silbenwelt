@@ -147,3 +147,17 @@ blinkt. Das Kind tippt auf dem Zahlenfeld, wie viele Etagen zu fahren sind.
 | Spieleleiste mit „1-1", Kachel auf Startseite | implementiert | `spiele.js`, `index.html` |
 | **Advanced-Modus: Zeichen (−/+) + Distanz selbst wählen** | **offen** | siehe „Zusatz-Features" oben |
 | **Fehlfahrt bei falscher Zahl: falsche Etage, suchen, zurückfahren** | **offen** | inkl. rot blinken, wenn Etage nicht existiert |
+
+## 3. Point-and-Click: Figur in der Etage herumlaufen lassen
+
+- Klick/Tap auf eine Stelle **innerhalb der aktuellen Etage** (wo die Figur gerade
+  steht) lässt die Figur dorthin laufen (horizontale Bewegung, ~0.3 s, Ease).
+- **Andere Etagen sind tabu**: Klick auf eine andere Etage ändert nichts
+  (ggf. kurzer Shake der Figur oder gar keine Reaktion — noch offen, Default: keine Reaktion).
+- Umsetzung: `hausEl.onclick` mit `event.target.closest(".etage")`; wenn
+  `dataset.f === a` (aktuelle Etage), setze `figurEl.style.left` auf die
+  Klick-X-Position relativ zum Haus (clamp innerhalb der Etagenbreite).
+  Figur bleibt bei `left` bis zum nächsten `render()` (das setzt `left: 40%` zurück).
+- Während einer Fahrt (`gesperrt`) keine Klick-Bewegung.
+- Gilt in beiden Modi (einfach/fortgeschritten); kollidiert nicht mit der
+  Fahrstuhl-Animation, da die Figur dann im Wagen ist (`left` = Schacht).
