@@ -4,14 +4,14 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>1×1</title>
-<link rel="manifest" href="./manifest.webmanifest?v=31" />
+<link rel="manifest" href="./manifest.webmanifest?v=32" />
 <meta name="theme-color" content="#bae6fd" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="1×1" />
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=31" />
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=31" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=32" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=32" />
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -119,6 +119,7 @@
     <div id="einstellungen">
       <button id="sprachBtn"></button>
       <button id="zugBtn"></button>
+      <button id="gamiBtn"></button>
       <div id="levelInfo"></div>
     </div>
   </div>
@@ -130,8 +131,8 @@
 
   <div id="spiele"></div>
 
-<script src="./shared.js?v=31"></script>
-<script src="./spiele.js?v=31"></script>
+<script src="./shared.js?v=32"></script>
+<script src="./spiele.js?v=32"></script>
 <script>
 "use strict";
 
@@ -141,6 +142,7 @@ const UIP = {
     titel: "Kleines 1×1",
     sprachBtn: "DE → EN",
     zugAn: "Zug: an", zugAus: "Zug: aus",
+    gamiAn: "Sterne: an", gamiAus: "Sterne: aus",
     stufe: "Stufe",
     mal: " mal ",
     lob: "Super!"
@@ -149,6 +151,7 @@ const UIP = {
     titel: "Times tables",
     sprachBtn: "EN → DE",
     zugAn: "Train: on", zugAus: "Train: off",
+    gamiAn: "Stars: on", gamiAus: "Stars: off",
     stufe: "Level",
     mal: " times ",
     lob: "Great!"
@@ -176,6 +179,7 @@ const zugEl = document.getElementById("zug");
 const tastenEl = document.getElementById("tasten");
 const sprachBtn = document.getElementById("sprachBtn");
 const zugBtn = document.getElementById("zugBtn");
+const gamiBtn = document.getElementById("gamiBtn");
 const levelInfo = document.getElementById("levelInfo");
 
 function stufeSpeichern() {
@@ -277,6 +281,7 @@ function render() {
     tastenEl.appendChild(kb);
   });
   sprachBtn.textContent = t.sprachBtn;
+  gamiBtn.textContent = gamification ? t.gamiAn : t.gamiAus;
   zugBtn.textContent = zugSichtbar ? t.zugAn : t.zugAus;
   renderSpiele();
   levelInfo.textContent = t.stufe + " " + stufe + " / 10";
@@ -288,6 +293,13 @@ sprachBtn.onclick = () => {
   setSprache(sprache === "de" ? "en" : "de");
   render();
   sprich(aufgabeText());
+};
+
+gamiBtn.onclick = () => {
+  gamification = !gamification;
+  try { localStorage.setItem("silbenwelt-gami", gamification ? "1" : "0"); } catch (e) {}
+  render();
+  renderSterne();
 };
 
 zugBtn.onclick = () => {
