@@ -4,14 +4,14 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>1×1</title>
-<link rel="manifest" href="./manifest.webmanifest?v=22" />
+<link rel="manifest" href="./manifest.webmanifest?v=23" />
 <meta name="theme-color" content="#bae6fd" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="1×1" />
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=22" />
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=22" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=23" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=23" />
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -42,15 +42,16 @@
   #sterne .stern.voll { opacity: 1; filter: none; animation: pop .3s ease-out; }
   #zaehler { font-size: 14px; font-weight: 600; color: #64748b; margin-bottom: 12px; }
   #aufgabe {
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .3em;
     font-size: clamp(40px, 12vw, 64px); font-weight: 800; color: #1e293b;
-    cursor: pointer; margin-bottom: 8px;
+    cursor: pointer; margin-bottom: 12px;
   }
+  /* Eingabefeld sitzt direkt in der Aufgabe an der Stelle des Ergebnisses. */
   #eingabe {
-    min-width: clamp(120px, 40vw, 200px); min-height: clamp(56px, 16vw, 80px); padding: 0 24px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: clamp(32px, 10vw, 48px); font-weight: 800; color: #1e293b;
-    background: rgba(255,255,255,.6); border: 4px solid #fff; border-radius: clamp(10px, 3vw, 16px);
-    margin-bottom: 16px;
+    min-width: 1.5em; min-height: 1.25em; padding: 0 .25em;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: .8em; font-weight: 800; color: #1e293b;
+    background: rgba(255,255,255,.75); border: 4px solid #fff; border-radius: .35em;
   }
   #eingabe.gruen { background: #34d399; color: #fff; border-color: #10b981; }
   #eingabe.falsch { animation: shake .3s ease-in-out; }
@@ -103,11 +104,7 @@
     #levelInfo { font-size: 13px; }
     #sterne { font-size: 20px; margin-bottom: 2px; }
     #zaehler { display: none; }
-    #aufgabe { font-size: clamp(28px, 12vh, 48px); margin-bottom: 6px; }
-    #eingabe {
-      min-width: clamp(100px, 30vw, 160px); min-height: clamp(40px, 12vh, 60px);
-      font-size: clamp(24px, 8vh, 36px); margin-bottom: 10px; border-width: 3px; padding: 0 18px;
-    }
+    #aufgabe { font-size: clamp(28px, 12vh, 48px); margin-bottom: 10px; }
     #zug { min-height: 36px; margin-bottom: 10px; gap: 6px; }
     #zug .lok { font-size: clamp(24px, 9vh, 36px); }
     #zug .wagon { padding: 4px 6px; border-width: 2px; border-radius: 8px; }
@@ -127,15 +124,14 @@
   </div>
   <div id="sterne"></div>
   <div id="zaehler"></div>
-  <div id="aufgabe"></div>
-  <div id="eingabe"></div>
+  <div id="aufgabe"><span id="eingabe"></span></div>
   <div id="zug"></div>
   <div id="tasten"></div>
 
   <div id="spiele"></div>
 
-<script src="./shared.js?v=22"></script>
-<script src="./spiele.js?v=22"></script>
+<script src="./shared.js?v=23"></script>
+<script src="./spiele.js?v=23"></script>
 <script>
 "use strict";
 
@@ -257,7 +253,17 @@ function renderZug() {
 function render() {
   const t = UIP[sprache];
   document.title = t.titel;
-  aufgabeEl.textContent = a + " × " + b + " =";
+  // Aufgabe mit inline-Eingabefeld: a × b = [eingabe]
+  aufgabeEl.innerHTML = "";
+  const sA = document.createElement("span"); sA.textContent = a;
+  const sOp = document.createElement("span"); sOp.textContent = "×";
+  const sB = document.createElement("span"); sB.textContent = b;
+  const sGl = document.createElement("span"); sGl.textContent = "=";
+  aufgabeEl.appendChild(sA);
+  aufgabeEl.appendChild(sOp);
+  aufgabeEl.appendChild(sB);
+  aufgabeEl.appendChild(sGl);
+  aufgabeEl.appendChild(eingabeEl);
   eingabeEl.textContent = eingabe === "" ? "?" : eingabe;
   renderZug();
   tastenEl.innerHTML = "";
