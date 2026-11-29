@@ -52,7 +52,7 @@ Die Wörter liegen in `words.de.json` und `words.en.json` (kompakt: ein Wort pro
 ## Technische Hinweise
 
 - Reines HTML/CSS/JS, kein Build, keine Abhängigkeiten. Gemeinsame Basis in `shared.js` (Sprache, TTS, Zahlenwörter, Sterne), Spielauswahl in `spiele.js`.
-- PWA: `manifest.webmanifest` + Service Worker (`sw.js`, cache-first, Cache-Version bei jedem Deploy erhöhen). Funktioniert offline; `file://` (Doppelklick) geht dank Fallback-Wortlisten ebenfalls.
+- PWA: `manifest.webmanifest` + Service Worker (`sw.js`, cache-first). Funktioniert offline; `file://` (Doppelklick) geht dank Fallback-Wortlisten ebenfalls. Beim Deploy Version bumpen: `sw.js` (Cache `silbenwelt-vN`), `VERSION` in `shared.js` und `?v=N` in den HTML-Dateien (gleiche Nummer N).
 - Sprachausgabe über die Browser-Stimme (Web Speech API, de-DE / en-US); Qualität hängt vom Gerät ab.
 - Alle Daten liegen lokal im Browser (localStorage); es werden keine Daten versendet.
 - Deploy via VS Code SFTP (siehe `AGENTS.md`); `tools/` und `.vscode/` werden nicht hochgeladen.

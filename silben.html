@@ -4,14 +4,14 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Silbenwelt</title>
-<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="manifest" href="./manifest.webmanifest?v=13" />
 <meta name="theme-color" content="#bae6fd" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Silbenwelt" />
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=13" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=13" />
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -128,8 +128,8 @@
 
   <div id="spiele"></div>
 
-<script src="./shared.js"></script>
-<script src="./spiele.js"></script>
+<script src="./shared.js?v=13"></script>
+<script src="./spiele.js?v=13"></script>
 <script>
 "use strict";
 
@@ -170,7 +170,7 @@ function ladeWortliste() {
   // die Fallback-Liste blockiert.
   const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 4000));
   return Promise.race([
-    fetch("./words." + sprache + ".json")
+    fetch("./words." + sprache + ".json?v=" + VERSION)
       .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
     timeout
   ])
@@ -486,7 +486,7 @@ if ("serviceWorker" in navigator) {
   // updateViaCache "none": sw.js bei jedem Laden frisch vom Server holen,
   // damit Updates sofort greifen und nicht bis zu 24h im HTTP-Cache haengen.
   window.addEventListener("load", () =>
-    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }));
+    navigator.serviceWorker.register("./sw.js?v=" + VERSION, { updateViaCache: "none" }));
 }
 </script>
 </body>

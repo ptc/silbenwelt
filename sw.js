@@ -1,6 +1,6 @@
 // Silbenwelt Service Worker: cache-first, offline-fähig.
 // Bei neuem Deploy Cache-Version erhoehen (v1 -> v6 ...).
-const CACHE = "silbenwelt-v12";
+const CACHE = "silbenwelt-v13";
 const ASSETS = [
   "./",
   "./index.html",
@@ -41,7 +41,8 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   e.respondWith(
-    caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
+    // ignoreSearch: ?v=N-Cachebuster der Seiten darf den SW-Cache nicht sprengen.
+    caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).then((res) => {
       // neue Dateien dynamisch cachen (nur erfolgreiche Antworten, keine 404s)
       if (res.ok) {
         const copy = res.clone();

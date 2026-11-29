@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Silbenwelt</title>
-<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="manifest" href="./manifest.webmanifest?v=13" />
 <meta name="theme-color" content="#bae6fd" />
 <meta name="description" content="Silbenwelt: Lesespiele für Kinder ab 6 – Wörter aus Silben legen, kleines 1×1 und 1+1 üben. Auf Deutsch und Englisch, als PWA offline spielbar." />
 <meta name="keywords" content="Lesespiel, Kinder, Silben, Lesen lernen, Grundschule, 1x1, 1+1, Mathe, Rechen, PWA, offline, bilingual, Deutsch, Englisch" />
@@ -25,8 +25,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Silbenwelt" />
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=13" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=13" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -125,7 +125,7 @@
     <a id="homeLink" href="https://ptch.de" target="_blank" rel="noopener">ptch.de</a>
   </footer>
 
-<script src="./shared.js"></script>
+<script src="./shared.js?v=13"></script>
 <script>
 "use strict";
 
@@ -215,7 +215,7 @@ render();
 if ("serviceWorker" in navigator) {
   // updateViaCache "none": sw.js bei jedem Laden frisch vom Server holen.
   window.addEventListener("load", () =>
-    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }));
+    navigator.serviceWorker.register("./sw.js?v=" + VERSION, { updateViaCache: "none" }));
 }
 </script>
 </body>

@@ -1,6 +1,10 @@
-// Gemeinsame Basis fuer alle Silbenwelt-Module (index.html, 1x1.html):
-// Sprache, Sprachausgabe, Zahlenwoerter, Sterne/Konfetti, UI-Basistexte.
+// Gemeinsame Basis fuer alle Silbenwelt-Module (index.html, silben.html, 1x1.html, 1plus1.html):
+// Sprache, Sprachausgabe, Zahlenwoerter, Sterne/Konfetti, UI-Basistexte, VERSION.
 "use strict";
+
+// Deploy-Versionsnummer: muss identisch sein mit der Cache-Version in sw.js
+// (silbenwelt-vN) und den ?v=N-Querystrings in allen HTML-Dateien.
+const VERSION = "13";
 
 // ---------- Sprache ----------
 // "de" oder "en". Wird in localStorage geteilt, damit alle Module mitziehen.
