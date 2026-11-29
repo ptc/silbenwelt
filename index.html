@@ -50,7 +50,7 @@
     position: absolute; top: 12px; left: 12px; right: 12px;
     display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
   }
-  #modusBtn, #silbenBtn, #gamiBtn, #trennBtn {
+  #sprachBtn, #modusBtn, #silbenBtn, #gamiBtn, #trennBtn {
     border: none; background: rgba(255,255,255,.7); padding: 8px 16px;
     border-radius: 999px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.1);
     font-weight: 600; color: #64748b; white-space: nowrap;
@@ -74,12 +74,13 @@
   @keyframes fallen { to { transform: translateY(110vh) rotate(360deg); } }
   @media (max-width: 380px) {
     #zaehler { display: none; }
-    #modusBtn, #silbenBtn, #gamiBtn, #trennBtn { padding: 6px 10px; font-size: 13px; }
+    #sprachBtn, #modusBtn, #silbenBtn, #gamiBtn, #trennBtn { padding: 6px 10px; font-size: 13px; }
   }
 </style>
 </head>
 <body>
   <div id="einstellungen">
+    <button id="sprachBtn"></button>
     <button id="modusBtn"></button>
     <button id="silbenBtn"></button>
     <button id="gamiBtn"></button>
@@ -96,31 +97,79 @@
 <script>
 "use strict";
 
-// Wortliste ist nach woerter.json ausgelagert und wird per fetch geladen.
-// Fallback fuer file:// (Doppelklick ohne Server): Mini-Liste unten.
-const WOERTER_FALLBACK = [
-  { emoji:"🍌", word:"Banane", syl:["Ba","na","ne"] },
-  { emoji:"🍅", word:"Tomate", syl:["To","ma","te"] },
-  { emoji:"🐪", word:"Kamel", syl:["Ka","mel"] },
-  { emoji:"🛶", word:"Kanu", syl:["Ka","nu"] },
-  { emoji:"🍎", word:"Apfel", syl:["Ap","fel"] },
-  { emoji:"🐰", word:"Hase", syl:["Ha","se"] },
-  { emoji:"🐭", word:"Maus", syl:["Maus"] },
-  { emoji:"🚗", word:"Auto", syl:["Au","to"] },
-  { emoji:"🌹", word:"Rose", syl:["Ro","se"] },
-  { emoji:"🥚", word:"Ei", syl:["Ei"] }
-];
-let WOERTER = WOERTER_FALLBACK;
+// Sprache: "de" oder "en". Wortliste, UI-Texte und Sprachausgabe richten sich danach.
+let sprache = "de";
+try {
+  const s = localStorage.getItem("silbenwelt-sprache");
+  if (s === "en" || s === "de") sprache = s;
+} catch (e) {}
+
+// Wortliste ist nach words.<sprache>.json ausgelagert und wird per fetch geladen.
+// Fallback fuer file:// (Doppelklick ohne Server): Mini-Listen pro Sprache.
+const WOERTER_FALLBACK = {
+  de: [
+    { emoji:"🍌", word:"Banane", syl:["Ba","na","ne"] },
+    { emoji:"🍅", word:"Tomate", syl:["To","ma","te"] },
+    { emoji:"🐪", word:"Kamel", syl:["Ka","mel"] },
+    { emoji:"🛶", word:"Kanu", syl:["Ka","nu"] },
+    { emoji:"🍎", word:"Apfel", syl:["Ap","fel"] },
+    { emoji:"🐰", word:"Hase", syl:["Ha","se"] },
+    { emoji:"🐭", word:"Maus", syl:["Maus"] },
+    { emoji:"🚗", word:"Auto", syl:["Au","to"] },
+    { emoji:"🌹", word:"Rose", syl:["Ro","se"] },
+    { emoji:"🥚", word:"Ei", syl:["Ei"] }
+  ],
+  en: [
+    { emoji:"🍌", word:"Banana", syl:["Ba","na","na"] },
+    { emoji:"🍅", word:"Tomato", syl:["To","ma","to"] },
+    { emoji:"🐪", word:"Camel", syl:["Cam","el"] },
+    { emoji:"🛶", word:"Canoe", syl:["Ca","noe"] },
+    { emoji:"🍎", word:"Apple", syl:["Ap","ple"] },
+    { emoji:"🐰", word:"Hare", syl:["Ha","re"] },
+    { emoji:"🐭", word:"Mouse", syl:["Mouse"] },
+    { emoji:"🚗", word:"Car", syl:["Car"] },
+    { emoji:"🌹", word:"Rose", syl:["Rose"] },
+    { emoji:"🥚", word:"Egg", syl:["Egg"] }
+  ]
+};
+let WOERTER = WOERTER_FALLBACK[sprache];
 
 function ladeWortliste() {
-  return fetch("./woerter.json")
+  return fetch("./words." + sprache + ".json")
     .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(d => { WOERTER = d; })
-    .catch(() => { /* file:// oder offline: Fallback bleibt aktiv */ });
+    .catch(() => { WOERTER = WOERTER_FALLBACK[sprache] || WOERTER_FALLBACK.de; });
 }
 
-// Falsche Silben als Ablenker.
-const ABLENKER = ["to","mel","nu","nas","ne","gel","ma","ros"];
+// Falsche Silben als Ablenker, pro Sprache.
+const ABLENKER = {
+  de: ["to","mel","nu","nas","ne","gel","ma","ros"],
+  en: ["to","er","an","re","on","at","en","in"]
+};
+
+// UI-Texte pro Sprache.
+const UI = {
+  de: {
+    modusUpper: "ABC → Abc", modusNormal: "Abc → ABC",
+    silbenAn: "nur 2 Buchstaben: an", silbenAus: "nur 2 Buchstaben: aus",
+    gamiAn: "Sterne: an", gamiAus: "Sterne: aus",
+    trennDuden: "Trennung: Duden", trennPhon: "Trennung: lautgetreu",
+    sprachBtn: "DE → EN",
+    wort: "Wort",
+    lob: "Super gelesen!",
+    zaehler: (g, h) => "⭐ gesamt: " + g + " · heute gelöst: " + h
+  },
+  en: {
+    modusUpper: "ABC → Abc", modusNormal: "Abc → ABC",
+    silbenAn: "2 letters only: on", silbenAus: "2 letters only: off",
+    gamiAn: "Stars: on", gamiAus: "Stars: off",
+    trennDuden: "Split: standard", trennPhon: "Split: phonetic",
+    sprachBtn: "EN → DE",
+    wort: "Word",
+    lob: "Great reading!",
+    zaehler: (g, h) => "⭐ total: " + g + " · solved today: " + h
+  }
+};
 
 // ---------- Sprachausgabe ----------
 // Kleinschreiben: einzelne Großbuchstaben würden sonst als
@@ -130,7 +179,7 @@ function aussprechbar(t) { return t.toLowerCase(); }
 function sprich(text) {
   if (!("speechSynthesis" in window)) return;
   const u = new SpeechSynthesisUtterance(aussprechbar(text));
-  u.lang = "de-DE";
+  u.lang = sprache === "de" ? "de-DE" : "en-US";
   u.rate = 0.85;
   window.speechSynthesis.speak(u);
 }
@@ -195,7 +244,7 @@ function renderSterne() {
     s.textContent = "⭐";
     sterneEl.appendChild(s);
   }
-  zaehlerEl.textContent = "⭐ gesamt: " + sterneGesamt + " · heute gelöst: " + heute.n;
+  zaehlerEl.textContent = UI[sprache].zaehler(sterneGesamt, heute.n);
 }
 
 function konfetti(anzahl) {
@@ -272,6 +321,7 @@ const bild = document.getElementById("bild");
 const slotsEl = document.getElementById("slots");
 const kachelnEl = document.getElementById("kacheln");
 const erfolgEl = document.getElementById("erfolg");
+const sprachBtn = document.getElementById("sprachBtn");
 const modusBtn = document.getElementById("modusBtn");
 const silbenBtn = document.getElementById("silbenBtn");
 const gamiBtn = document.getElementById("gamiBtn");
@@ -286,7 +336,7 @@ function ladeLevel(idx) {
   const w = wortliste()[idx];
   // Kacheln: korrekte Silben plus Ablenker, gemischt.
   const pool = w.syl.slice();
-  const ablenker = mische(ABLENKER);
+  const ablenker = mische(ABLENKER[sprache] || ABLENKER.de);
   let i = 0;
   while (pool.length < Math.min(w.syl.length + 2, 6)) {
     const d = ablenker[i % ablenker.length]; i++;
@@ -334,16 +384,20 @@ function render() {
   if (gelöst) {
     erfolgEl.innerHTML =
       '<div class="wort">' + darstellen(w.word) + ' 🎉</div>' +
-      '<div class="lob">Super gelesen!</div>';
+      '<div class="lob">' + UI[sprache].lob + '</div>';
   }
-  modusBtn.textContent = modus === "upper" ? "ABC → Abc" : "Abc → ABC";
-  silbenBtn.textContent = nurZwei ? "nur 2 Buchstaben: an" : "nur 2 Buchstaben: aus";
-  gamiBtn.textContent = gamification ? "Sterne: an" : "Sterne: aus";
-  trennBtn.textContent = trennung === "phon" ? "Trennung: lautgetreu" : "Trennung: Duden";
+  const t = UI[sprache];
+  modusBtn.textContent = modus === "upper" ? t.modusUpper : t.modusNormal;
+  silbenBtn.textContent = nurZwei ? t.silbenAn : t.silbenAus;
+  gamiBtn.textContent = gamification ? t.gamiAn : t.gamiAus;
+  trennBtn.textContent = trennung === "phon" ? t.trennPhon : t.trennDuden;
+  // Die Duden-Trennung ist deutsch-spezifisch: Button nur auf Deutsch zeigen.
+  trennBtn.style.display = sprache === "de" ? "" : "none";
+  sprachBtn.textContent = t.sprachBtn;
   const gamiSichtbar = gamification ? "" : "none";
   sterneEl.style.display = gamiSichtbar;
   zaehlerEl.style.display = gamiSichtbar;
-  levelInfo.textContent = "Wort " + (level + 1) + " / " + wortliste().length;
+  levelInfo.textContent = t.wort + " " + (level + 1) + " / " + wortliste().length;
 }
 
 // Silbe in den nächsten freien Slot einsetzen (oder falsch schütteln).
@@ -475,6 +529,18 @@ trennBtn.onclick = () => {
   ladeLevel(level);
 };
 
+sprachBtn.onclick = () => {
+  sprache = sprache === "de" ? "en" : "de";
+  document.documentElement.lang = sprache;
+  try { localStorage.setItem("silbenwelt-sprache", sprache); } catch (e) {}
+  ladeWortliste().then(() => {
+    level = Math.floor(Math.random() * wortliste().length);
+    ladeLevel(level);
+    renderSterne();
+  });
+};
+
+document.documentElement.lang = sprache;
 renderSterne();
 ladeLevel(level);
 ladeWortliste().then(() => ladeLevel(Math.floor(Math.random() * wortliste().length)));

@@ -18,7 +18,8 @@ Die Datei `index.html` in einem beliebigen Browser öffnen (Doppelklick). Keine 
 ## Einstellungen
 
 - Oben links kann zwischen Großbuchstaben (ABC, Standard für Anfänger) und normaler Schreibweise (Abc) umgeschaltet werden. Die Auswahl wird im Browser gespeichert.
-- Die Wortliste (`WOERTER` in `index.html`) kann frei erweitert werden: Bild (Emoji), Wort und Silben eintragen. Die Wörter kommen in zufälliger Reihenfolge, nie zweimal hintereinander dasselbe.
+- Über den Sprach-Button (DE → EN) wechselt die App zwischen Deutsch und Englisch: Wortliste, alle Texte und die Sprachausgabe (de-DE / en-US) schalten mit um. Die Auswahl wird im Browser gespeichert.
+- Die Wortlisten liegen in `words.de.json` und `words.en.json` und können frei erweitert werden: pro Eintrag Bild (Emoji), Wort und Silben. Beide Dateien müssen dieselben Emojis in derselben Reihenfolge haben (`tools/check_syl.py` prüft das). Die Wörter kommen in zufälliger Reihenfolge, nie zweimal hintereinander dasselbe.
 
 ## Pädagogischer Hintergrund
 
@@ -29,5 +30,5 @@ Die Datei `index.html` in einem beliebigen Browser öffnen (Doppelklick). Keine 
 
 ## Technische Hinweise
 
-- Die Sprachausgabe nutzt die eingebaute Browser-Stimme (Web Speech API) mit deutscher Stimme. Qualität und Stimme hängen vom Gerät und Browser ab.
+- Die Sprachausgabe nutzt die eingebaute Browser-Stimme (Web Speech API) mit der Stimme der gewählten Sprache (de-DE bzw. en-US). Qualität und Stimme hängen vom Gerät und Browser ab.
 - Alle Daten liegen lokal; es werden keine Daten versendet.
