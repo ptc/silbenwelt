@@ -4,15 +4,15 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Subtraktion</title>
-<link rel="manifest" href="./manifest.webmanifest?v=23" />
+<link rel="manifest" href="./manifest.webmanifest?v=24" />
 <meta name="theme-color" content="#bae6fd" />
 <meta name="description" content="Subtraktionsspiel für Kinder: Fahrstuhl im Haus, Etagen fahren. Deutsch/Englisch, offline." />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Subtraktion" />
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=23" />
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=23" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=24" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=24" />
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -92,10 +92,10 @@
   #umgebung .kel { flex: 3; background: linear-gradient(to bottom, #a16207, #713f12); }
   .etage:last-child { border-bottom: none; }
   .etage .nr { min-width: 2.2ch; }
-  .etage.ziel { animation: blink .6s ease-in-out infinite; }
+  .etage.ziel { animation: blink 1.2s ease-in-out infinite; }
   @keyframes blink {
-    0%,100% { background: #f59e0b; box-shadow: inset 0 0 0 4px #d97706; }
-    50% { background: #fde68a; box-shadow: inset 0 0 0 0 rgba(217,119,6,0); }
+    0%,100% { background: #fde68a; box-shadow: inset 0 0 0 3px #f59e0b; }
+    50% { background: #fff7ed; box-shadow: inset 0 0 0 0 rgba(245,158,11,0); }
   }
   #schacht {
     position: absolute; right: 0; top: 0; bottom: 0; width: var(--sw);
@@ -174,8 +174,8 @@
   <div id="tasten"></div>
   <div id="spiele"></div>
 
-<script src="./shared.js?v=23"></script>
-<script src="./spiele.js?v=23"></script>
+<script src="./shared.js?v=24"></script>
+<script src="./spiele.js?v=24"></script>
 <script>
 "use strict";
 
@@ -211,6 +211,7 @@ try {
 } catch (e) {}
 
 let a = 0, b = 0, letzte = null, eingabe = "", streak = 0, falschStreak = 0, gesperrt = false;
+let geschenkEl = null; // Geschenk-Span in der Ziel-Etage (HTMLCollection hat kein .find!)
 
 const aufgabeEl = document.getElementById("aufgabe");
 const eingabeEl = document.getElementById("eingabe");
@@ -278,9 +279,8 @@ async function fahre() {
     figurEl.style.top = topFor(f);
     if (f === b) {
       // Geschenk in der Ziel-Etage einsammeln
-      const et = hausEl.children[ETAGEN_OBEN - b];
-      const g = et && et.children.find(c => c.className === "geschenk");
-      if (g) g.style.display = "none";
+      if (geschenkEl) geschenkEl.style.display = "none";
+      geschenkEl = null;
       figurEl.textContent = "🧍🎁";
       break;
     }
@@ -331,6 +331,7 @@ function render() {
   aufgabeEl.appendChild(sGl);
   eingabeEl.textContent = eingabe === "" ? "?" : eingabe;
   hausEl.innerHTML = "";
+  geschenkEl = null;
   for (let f = ETAGEN_OBEN; f >= ETAGEN_UNTEN; f--) {
     const e = document.createElement("div");
     e.className = "etage" + (f === b ? " ziel" : "");
@@ -345,6 +346,7 @@ function render() {
       g.className = "geschenk";
       g.textContent = "🎁";
       e.appendChild(g);
+      geschenkEl = g;
     }
     hausEl.appendChild(e);
   }
