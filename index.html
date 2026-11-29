@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Silbenwelt</title>
-<link rel="manifest" href="./manifest.webmanifest?v=28" />
+<link rel="manifest" href="./manifest.webmanifest?v=29" />
 <meta name="theme-color" content="#bae6fd" />
 <meta name="description" content="Silbenwelt: Lesespiele für Kinder ab 6 – Wörter aus Silben legen, kleines 1×1 und 1+1 üben. Auf Deutsch und Englisch, als PWA offline spielbar." />
 <meta name="keywords" content="Lesespiel, Kinder, Silben, Lesen lernen, Grundschule, 1x1, 1+1, Mathe, Rechen, PWA, offline, bilingual, Deutsch, Englisch" />
@@ -25,8 +25,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Silbenwelt" />
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=28" />
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=28" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=29" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=29" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -77,7 +77,8 @@
   .spielKarte:active { border-bottom-width: 4px; transform: translateY(4px); }
   .spielKarte .symbol { font-size: clamp(32px, 9vw, 44px); }
   .spielKarte .name { display: block; }
-  .spielKarte .sub { display: block; font-size: 14px; font-weight: 600; opacity: .85; }
+  .spielKarte .sub { display: block; font-size: 14px; font-weight: 600; opacity: .85; overflow-wrap: break-word; }
+  .spielKarte > span:last-child { min-width: 0; }
   #footer {
     position: fixed; bottom: 10px; left: 0; right: 0;
     display: flex; justify-content: center; gap: 10px;
@@ -91,6 +92,11 @@
   @media (max-width: 380px) {
     #zaehler { display: none; }
     #topbar button { padding: 6px 10px; font-size: 13px; }
+    /* Kacheln einspaltig vollbreit, sonst laeuft der Text ueber */
+    #auswahl { flex-direction: column; width: min(320px, 100%); gap: 10px; }
+    .spielKarte { flex: none; width: 100%; padding: 12px 16px; gap: 12px; font-size: clamp(20px, 6vw, 26px); }
+    .spielKarte .symbol { font-size: clamp(26px, 7vw, 34px); }
+    .spielKarte .sub { font-size: 12px; }
   }
   /* Landscape (z. B. Telefon quer): Kacheln nebeneinander. */
   @media (orientation: landscape) and (max-height: 520px) {
@@ -126,7 +132,7 @@
     <a id="homeLink" href="https://ptch.de" target="_blank" rel="noopener">ptch.de</a>
   </footer>
 
-<script src="./shared.js?v=28"></script>
+<script src="./shared.js?v=29"></script>
 <script>
 "use strict";
 
