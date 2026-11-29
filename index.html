@@ -458,12 +458,17 @@ sprachBtn.onclick = () => {
 document.documentElement.lang = sprache;
 initSterneReset();
 renderSterne();
-// Sofort ein zufaelliges Wort zeigen (nicht immer das erste = Banane),
-// dann nach dem Laden der vollen Wortliste erneut mischen.
+// Sofort ein zufaelliges Wort zeigen (nicht immer das erste = Banane).
+// Nach dem Laden der vollen Wortliste bleibt dasselbe Wort stehen
+// (Fallback-Woerter existieren in der vollen Liste) — kein Aufblitzen.
 level = Math.floor(Math.random() * wortliste().length);
+const startWort = wortliste()[level];
 ladeLevel(level);
 ladeWortliste().then(() => {
-  level = Math.floor(Math.random() * wortliste().length);
+  const L = wortliste();
+  let idx = L.findIndex(w => w.emoji === startWort.emoji && w.word.toLowerCase() === startWort.word.toLowerCase());
+  if (idx < 0) idx = Math.floor(Math.random() * L.length);
+  level = idx;
   ladeLevel(level);
 });
 
