@@ -19,6 +19,7 @@ Die Datei `index.html` in einem beliebigen Browser öffnen (Doppelklick). Keine 
 
 - Oben links kann zwischen Großbuchstaben (ABC, Standard für Anfänger) und normaler Schreibweise (Abc) umgeschaltet werden. Die Auswahl wird im Browser gespeichert.
 - Über den Sprach-Button (DE → EN) wechselt die App zwischen Deutsch und Englisch: Wortliste, alle Texte und die Sprachausgabe (de-DE / en-US) schalten mit um. Die Auswahl wird im Browser gespeichert.
+- Über den Button **„1×1"** kommt man zum Mal-Modul (`1x1.html`, Plan in `docs/1x1-plan.md`): adaptive Aufgaben bis 10×10, Onscreen-Tastatur (0–9, ⌫ rot, ✓ grün) im Kachel-Stil und Zug-Hilfe (a Waggons à b Kringel). Die Stufe passt sich dem Erfolg an (Start 3, max 10) und wird gespeichert; Sterne werden mit dem Silben-Modul geteilt.
 - Die Wortlisten liegen in `words.de.json` und `words.en.json` und können frei erweitert werden: pro Eintrag Bild (Emoji), Wort und Silben. Beide Dateien müssen dieselben Emojis in derselben Reihenfolge haben (`tools/check_syl.py` prüft das). Die Wörter kommen in zufälliger Reihenfolge, nie zweimal hintereinander dasselbe.
 
 ## Pädagogischer Hintergrund

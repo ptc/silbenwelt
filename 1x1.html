@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>1×1</title>
+<link rel="manifest" href="./manifest.webmanifest" />
+<meta name="theme-color" content="#bae6fd" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="1×1" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; min-height: 100vh; min-height: 100dvh; font-family: system-ui, sans-serif;
+    background: linear-gradient(to bottom, #bae6fd, #c7d2fe);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 16px; user-select: none;
+  }
+  #einstellungen {
+    position: absolute; top: 12px; left: 12px; right: 12px;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  }
+  #sprachBtn, #zurueckBtn, #zugBtn {
+    border: none; background: rgba(255,255,255,.7); padding: 8px 16px;
+    border-radius: 999px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.1);
+    font-weight: 600; color: #64748b; white-space: nowrap;
+  }
+  #levelInfo { margin-left: auto; font-weight: 600; color: #64748b; }
+  #sterne { display: flex; gap: 6px; font-size: 28px; margin-bottom: 4px; }
+  #sterne .stern { opacity: .3; filter: grayscale(1); }
+  #sterne .stern.voll { opacity: 1; filter: none; animation: pop .3s ease-out; }
+  #zaehler { font-size: 14px; font-weight: 600; color: #64748b; margin-bottom: 12px; }
+  #aufgabe {
+    font-size: clamp(40px, 12vw, 64px); font-weight: 800; color: #1e293b;
+    cursor: pointer; margin-bottom: 8px;
+  }
+  #eingabe {
+    min-width: clamp(120px, 40vw, 200px); min-height: clamp(56px, 16vw, 80px); padding: 0 24px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(32px, 10vw, 48px); font-weight: 800; color: #1e293b;
+    background: rgba(255,255,255,.6); border: 4px solid #fff; border-radius: clamp(10px, 3vw, 16px);
+    margin-bottom: 16px;
+  }
+  #eingabe.gruen { background: #34d399; color: #fff; border-color: #10b981; }
+  #eingabe.falsch { animation: shake .3s ease-in-out; }
+  #zug {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 8px; max-width: min(460px, 100%); min-height: 48px; margin-bottom: 16px;
+  }
+  #zug .lok { font-size: clamp(32px, 10vw, 44px); }
+  #zug .wagon {
+    display: inline-flex; gap: 4px; align-items: center;
+    background: #fde68a; border: 3px solid #b45309; border-radius: 10px; padding: 6px 8px;
+  }
+  #zug .wagon i {
+    width: clamp(12px, 4vw, 18px); height: clamp(12px, 4vw, 18px);
+    border-radius: 50%; background: #fff; border: 2px solid #f59e0b;
+  }
+  #tasten {
+    display: grid; grid-template-columns: repeat(3, clamp(64px, 22vw, 96px));
+    gap: clamp(8px, 2vw, 12px); justify-content: center;
+  }
+  .taste {
+    height: clamp(56px, 16vw, 76px); font-size: clamp(22px, 7vw, 32px); font-weight: 700; color: #fff;
+    background: #fbbf24; border: none; border-bottom: 8px solid #d97706;
+    border-radius: clamp(10px, 3vw, 16px); cursor: pointer;
+    box-shadow: 0 8px 16px rgba(0,0,0,.12); transition: all .1s;
+  }
+  .taste:active { border-bottom-width: 4px; transform: translateY(4px); }
+  .taste.del { background: #f87171; border-bottom-color: #b91c1c; }
+  .taste.enter { background: #4ade80; border-bottom-color: #15803d; }
+  .konfetti { position: fixed; top: -40px; z-index: 2000; pointer-events: none; animation: fallen linear forwards; }
+  .konfetti.explosion { animation-name: explosion; animation-timing-function: cubic-bezier(.17,.67,.35,1); }
+  @keyframes explosion {
+    0% { transform: translate(0,0) rotate(0deg) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(.5); opacity: 0; }
+  }
+  .versteckt { display: none; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  @keyframes pop { 0%{transform:scale(.5);opacity:0} 100%{transform:scale(1);opacity:1} }
+  @keyframes fallen { to { transform: translateY(110vh) rotate(360deg); } }
+  @media (max-width: 380px) {
+    #zaehler { display: none; }
+    #sprachBtn, #zurueckBtn, #zugBtn { padding: 6px 10px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+  <div id="einstellungen">
+    <button id="sprachBtn"></button>
+    <button id="zurueckBtn"></button>
+    <button id="zugBtn"></button>
+    <div id="levelInfo"></div>
+  </div>
+  <div id="sterne"></div>
+  <div id="zaehler"></div>
+  <div id="aufgabe"></div>
+  <div id="eingabe"></div>
+  <div id="zug"></div>
+  <div id="tasten"></div>
+
+<script src="./shared.js"></script>
+<script>
+"use strict";
+
+// UI-Texte dieses Moduls, pro Sprache (Basis-UI liegt in shared.js).
+const UIP = {
+  de: {
+    titel: "Kleines 1×1",
+    sprachBtn: "DE → EN",
+    zurueck: "🧩 Silben",
+    zugAn: "Zug: an", zugAus: "Zug: aus",
+    stufe: "Stufe",
+    mal: " mal ",
+    lob: "Super!"
+  },
+  en: {
+    titel: "Times tables",
+    sprachBtn: "EN → DE",
+    zurueck: "🧩 Syllables",
+    zugAn: "Train: on", zugAus: "Train: off",
+    stufe: "Level",
+    mal: " times ",
+    lob: "Great!"
+  }
+};
+
+// ---------- Zustand ----------
+// stufe = maximaler Faktor (2..10). Start 3, steigt/faellt mit dem Erfolg.
+let stufe = 3;
+try {
+  const s = parseInt(localStorage.getItem("1x1-stufe") || "3", 10);
+  if (s >= 2 && s <= 10) stufe = s;
+} catch (e) {}
+
+let zugSichtbar = true;
+try {
+  if (localStorage.getItem("1x1-zug") === "0") zugSichtbar = false;
+} catch (e) {}
+
+let a = 1, b = 1, letzte = null, eingabe = "", streak = 0, falschStreak = 0, gesperrt = false;
+
+const aufgabeEl = document.getElementById("aufgabe");
+const eingabeEl = document.getElementById("eingabe");
+const zugEl = document.getElementById("zug");
+const tastenEl = document.getElementById("tasten");
+const sprachBtn = document.getElementById("sprachBtn");
+const zurueckBtn = document.getElementById("zurueckBtn");
+const zugBtn = document.getElementById("zugBtn");
+const levelInfo = document.getElementById("levelInfo");
+
+function stufeSpeichern() {
+  try { localStorage.setItem("1x1-stufe", String(stufe)); } catch (e) {}
+}
+
+function aufgabeText() { return zahlWort(a) + UIP[sprache].mal + zahlWort(b); }
+
+// ---------- Aufgabe ----------
+function neueAufgabe() {
+  do {
+    a = 1 + Math.floor(Math.random() * stufe);
+    b = 1 + Math.floor(Math.random() * stufe);
+  } while (letzte && ((a === letzte.a && b === letzte.b) || (a === letzte.b && b === letzte.a)));
+  letzte = { a, b };
+  eingabe = ""; gesperrt = false;
+  render();
+  sprich(aufgabeText());
+}
+
+// ---------- Eingabe ----------
+function tippe(z) {
+  if (gesperrt || eingabe.length >= 3) return; // max. 3 Stellen (10x10 = 100)
+  eingabe += z;
+  render();
+}
+
+function del() {
+  if (gesperrt) return;
+  eingabe = eingabe.slice(0, -1);
+  render();
+}
+
+function enter() {
+  if (gesperrt || eingabe === "") return;
+  gesperrt = true;
+  if (parseInt(eingabe, 10) === a * b) {
+    streak++; falschStreak = 0;
+    if (streak >= 3 && stufe < 10) { stufe++; streak = 0; stufeSpeichern(); }
+    eingabeEl.classList.add("gruen");
+    if (sternGewinnen()) {
+      if (sterneGesamt % 5 === 0) { explosion(50, aufgabeEl); konfetti(10); }
+      else konfetti(8);
+    }
+    sprich(zahlWort(a * b) + "! " + UIP[sprache].lob);
+    setTimeout(neueAufgabe, 1500);
+  } else {
+    // Falsch: schütteln, Eingabe bleibt zum Korrigieren stehen (kein Auto-Clear).
+    falschStreak++; streak = 0;
+    if (falschStreak >= 2 && stufe > 2) { stufe--; falschStreak = 0; stufeSpeichern(); }
+    eingabeEl.classList.add("falsch");
+    setTimeout(() => { eingabeEl.classList.remove("falsch"); gesperrt = false; }, 500);
+  }
+  render();
+}
+
+// ---------- Rendern ----------
+// Zug-Hilfe: a Waggons mit je b Kringeln (3 x 5 = 3 Waggons a 5 Kringel).
+function renderZug() {
+  zugEl.innerHTML = "";
+  if (!zugSichtbar) { zugEl.classList.add("versteckt"); return; }
+  zugEl.classList.remove("versteckt");
+  const lok = document.createElement("span");
+  lok.className = "lok";
+  lok.textContent = "🚂";
+  zugEl.appendChild(lok);
+  for (let w = 0; w < a; w++) {
+    const wagon = document.createElement("span");
+    wagon.className = "wagon";
+    for (let k = 0; k < b; k++) wagon.appendChild(document.createElement("i"));
+    zugEl.appendChild(wagon);
+  }
+}
+
+function render() {
+  const t = UIP[sprache];
+  document.title = t.titel;
+  aufgabeEl.textContent = a + " × " + b + " =";
+  eingabeEl.textContent = eingabe === "" ? "?" : eingabe;
+  renderZug();
+  tastenEl.innerHTML = "";
+  ["1","2","3","4","5","6","7","8","9","⌫","0","✓"].forEach(k => {
+    const kb = document.createElement("button");
+    kb.className = "taste" + (k === "⌫" ? " del" : k === "✓" ? " enter" : "");
+    kb.textContent = k;
+    kb.onclick = () => { if (k === "⌫") del(); else if (k === "✓") enter(); else tippe(k); };
+    tastenEl.appendChild(kb);
+  });
+  sprachBtn.textContent = t.sprachBtn;
+  zurueckBtn.textContent = t.zurueck;
+  zugBtn.textContent = zugSichtbar ? t.zugAn : t.zugAus;
+  levelInfo.textContent = t.stufe + " " + stufe + " / 10";
+}
+
+aufgabeEl.onclick = () => sprich(aufgabeText());
+
+sprachBtn.onclick = () => {
+  setSprache(sprache === "de" ? "en" : "de");
+  render();
+  sprich(aufgabeText());
+};
+
+zurueckBtn.onclick = () => { location.href = "./index.html"; };
+
+zugBtn.onclick = () => {
+  zugSichtbar = !zugSichtbar;
+  try { localStorage.setItem("1x1-zug", zugSichtbar ? "1" : "0"); } catch (e) {}
+  render();
+};
+
+// ---------- Start ----------
+setSprache(sprache); // setzt <html lang>
+initSterneReset();
+renderSterne();
+neueAufgabe();
+
+// PWA: Service Worker registrieren (offline, installierbar).
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
+}
+</script>
+</body>
+</html>
