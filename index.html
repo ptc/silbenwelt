@@ -50,7 +50,7 @@
     position: absolute; top: 12px; left: 12px; right: 12px;
     display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
   }
-  #modusBtn, #silbenBtn, #gamiBtn {
+  #modusBtn, #silbenBtn, #gamiBtn, #trennBtn {
     border: none; background: rgba(255,255,255,.7); padding: 8px 16px;
     border-radius: 999px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.1);
     font-weight: 600; color: #64748b; white-space: nowrap;
@@ -74,7 +74,7 @@
   @keyframes fallen { to { transform: translateY(110vh) rotate(360deg); } }
   @media (max-width: 380px) {
     #zaehler { display: none; }
-    #modusBtn, #silbenBtn, #gamiBtn { padding: 6px 10px; font-size: 13px; }
+    #modusBtn, #silbenBtn, #gamiBtn, #trennBtn { padding: 6px 10px; font-size: 13px; }
   }
 </style>
 </head>
@@ -83,6 +83,7 @@
     <button id="modusBtn"></button>
     <button id="silbenBtn"></button>
     <button id="gamiBtn"></button>
+    <button id="trennBtn"></button>
     <div id="levelInfo"></div>
   </div>
   <div id="sterne"></div>
@@ -99,17 +100,17 @@
 const WOERTER = [
   { emoji:"🍌", word:"Banane", syl:["Ba","na","ne"] },
   { emoji:"🍅", word:"Tomate", syl:["To","ma","te"] },
-  { emoji:"🐘", word:"Elefant", syl:["Ele", "fant"] },
-  { emoji:"🍍", word:"Ananas", syl:["Ana", "nas"] },
+  { emoji:"🐘", word:"Elefant", syl:["Ele", "fant"], syl2:["E", "le", "fant"] },
+  { emoji:"🍍", word:"Ananas", syl:["Ana", "nas"], syl2:["A", "na", "nas"] },
   { emoji:"🐪", word:"Kamel", syl:["Ka","mel"] },
   { emoji:"🛴", word:"Roller", syl:["Rol","ler"] },
   { emoji:"🛶", word:"Kanu", syl:["Ka","nu"] },
-  { emoji:"🦔", word:"Igel", syl:["Igel"] },
+  { emoji:"🦔", word:"Igel", syl:["Igel"], syl2:["I", "gel"] },
   { emoji:"🍎", word:"Apfel", syl:["Ap","fel"] },
   { emoji:"🐴", word:"Pony", syl:["Po","ny"] },
   { emoji:"🐢", word:"Schildkröte", syl:["Schild","krö","te"] },
   { emoji:"🦒", word:"Giraffe", syl:["Gi","raf","fe"] },
-  { emoji:"🐧", word:"Pinguin", syl:["Pin", "gu", "in"] },
+  { emoji:"🐧", word:"Pinguin", syl:["Pin", "gu", "in"], syl2:["Pin", "guin"] },
   { emoji:"🐝", word:"Biene", syl:["Bie","ne"] },
   { emoji:"🌻", word:"Blume", syl:["Blu","me"] },
   { emoji:"🥕", word:"Karotte", syl:["Ka","rot","te"] },
@@ -122,7 +123,7 @@ const WOERTER = [
   { emoji:"🦋", word:"Schmetterling", syl:["Schmet","ter","ling"] },
   { emoji:"⚓", word:"Anker", syl:["An","ker"] },
   { emoji:"🦁", word:"Löwe", syl:["Lö","we"] },
-  { emoji:"🐨", word:"Koala", syl:["Koa", "la"] },
+  { emoji:"🐨", word:"Koala", syl:["Koa", "la"], syl2:["Ko", "a", "la"] },
   { emoji:"🎈", word:"Luftballon", syl:["Luft","bal","lon"] },
   { emoji:"🧦", word:"Socke", syl:["So","cke"] },
   { emoji:"🚂", word:"Lokomotive", syl:["Lo","ko","mo","ti","ve"] },
@@ -139,7 +140,7 @@ const WOERTER = [
   { emoji:"🦜", word:"Papagei", syl:["Pa","pa","gei"] },
   { emoji:"🐟", word:"Fisch", syl:["Fisch"] },
   { emoji:"🐌", word:"Schnecke", syl:["Schne","cke"] },
-  { emoji:"🐹", word:"Hamster", syl:["Hams", "ter"] },
+  { emoji:"🐹", word:"Hamster", syl:["Hams", "ter"], syl2:["Ham", "ster"] },
   { emoji:"🐺", word:"Wolf", syl:["Wolf"] },
   { emoji:"🦙", word:"Lama", syl:["La","ma"] },
   { emoji:"🍏", word:"Apfel", syl:["Ap","fel"] },
@@ -161,7 +162,7 @@ const WOERTER = [
   { emoji:"🚁", word:"Hubschrauber", syl:["Hub","schrau","ber"] },
   { emoji:"⛵", word:"Segelboot", syl:["Se","gel","boot"] },
   { emoji:"🚂", word:"Zug", syl:["Zug"] },
-  { emoji:"🛸", word:"Ufo", syl:["Ufo"] },
+  { emoji:"🛸", word:"Ufo", syl:["Ufo"], syl2:["U", "fo"] },
   { emoji:"🚦", word:"Ampel", syl:["Am","pel"] },
   { emoji:"⛽", word:"Tankstelle", syl:["Tank","stel","le"] },
   { emoji:"🎡", word:"Karussell", syl:["Ka","rus","sell"] },
@@ -178,13 +179,13 @@ const WOERTER = [
   { emoji:"🌰", word:"Kastanie", syl:["Kas","ta","nie"] },
   { emoji:"⚽", word:"Fußball", syl:["Fuß","ball"] },
   { emoji:"🥅", word:"Tor", syl:["Tor"] },
-  { emoji:"🧩", word:"Puzzle", syl:["Puzz", "le"] },
+  { emoji:"🧩", word:"Puzzle", syl:["Puzz", "le"], syl2:["Puz", "zle"] },
   { emoji:"🎮", word:"Controller", syl:["Con","trol","ler"] },
   { emoji:"🥁", word:"Trommel", syl:["Trom","mel"] },
   { emoji:"🎺", word:"Trompete", syl:["Trom","pe","te"] },
   { emoji:"🧢", word:"Kappe", syl:["Kap","pe"] },
   { emoji:"👟", word:"Turnschuhe", syl:["Turn","schu","he"] },
-  { emoji:"🪥", word:"Zahnbürste", syl:["Zahn", "bürs", "te"] },
+  { emoji:"🪥", word:"Zahnbürste", syl:["Zahn", "bürs", "te"], syl2:["Zahn", "bür", "ste"] },
   { emoji:"🛁", word:"Badewanne", syl:["Ba","de","wan","ne"] },
   { emoji:"🛏️", word:"Bett", syl:["Bett"] },
   { emoji:"🚪", word:"Tür", syl:["Tür"] },
@@ -265,8 +266,19 @@ try {
   if (localStorage.getItem("silbenwelt-gami") === "0") gamification = false;
 } catch (e) {}
 
+// Silbentrennung: "duden" (Rechtschreibung) oder "phon" (lautgetreu/phonetisch).
+let trennung = "duden";
+try {
+  if (localStorage.getItem("silbenwelt-trennung") === "phon") trennung = "phon";
+} catch (e) {}
+
 function wortliste() {
-  return nurZwei ? WOERTER.filter(w => w.syl.every(s => s.length === 2)) : WOERTER;
+  const L = WOERTER.map(w => ({
+    emoji: w.emoji,
+    word: w.word,
+    syl: (trennung === "phon" && w.syl2) ? w.syl2 : w.syl
+  }));
+  return nurZwei ? L.filter(w => w.syl.every(s => s.length === 2)) : L;
 }
 
 // ---------- Sterne & Konfetti ----------
@@ -373,6 +385,7 @@ const erfolgEl = document.getElementById("erfolg");
 const modusBtn = document.getElementById("modusBtn");
 const silbenBtn = document.getElementById("silbenBtn");
 const gamiBtn = document.getElementById("gamiBtn");
+const trennBtn = document.getElementById("trennBtn");
 const levelInfo = document.getElementById("levelInfo");
 
 function darstellen(t) { return modus === "upper" ? t.toUpperCase() : t; }
@@ -436,6 +449,7 @@ function render() {
   modusBtn.textContent = modus === "upper" ? "ABC → Abc" : "Abc → ABC";
   silbenBtn.textContent = nurZwei ? "nur 2 Buchstaben: an" : "nur 2 Buchstaben: aus";
   gamiBtn.textContent = gamification ? "Sterne: an" : "Sterne: aus";
+  trennBtn.textContent = trennung === "phon" ? "Trennung: lautgetreu" : "Trennung: Duden";
   const gamiSichtbar = gamification ? "" : "none";
   sterneEl.style.display = gamiSichtbar;
   zaehlerEl.style.display = gamiSichtbar;
@@ -562,6 +576,13 @@ gamiBtn.onclick = () => {
   gamification = !gamification;
   try { localStorage.setItem("silbenwelt-gami", gamification ? "1" : "0"); } catch (e) {}
   render();
+};
+
+trennBtn.onclick = () => {
+  trennung = trennung === "duden" ? "phon" : "duden";
+  try { localStorage.setItem("silbenwelt-trennung", trennung); } catch (e) {}
+  level = Math.floor(Math.random() * wortliste().length);
+  ladeLevel(level);
 };
 
 renderSterne();
