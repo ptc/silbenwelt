@@ -11,7 +11,7 @@ const SPIELE = [
 ];
 
 const SPIELE_UI = {
-  de: { home: "Start", silben: "Silben" },
+  de: { home: "Startseite", silben: "Silben" },
   en: { home: "Home", silben: "Syllables" }
 };
 
