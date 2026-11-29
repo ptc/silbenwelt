@@ -34,7 +34,7 @@ offline-fähig, installierbar. Plain HTML/CSS/JS — **kein Build, kein Framewor
 
 ## Deploy
 
-- Live: `https://0x4e.de/silbenwelt/`. Deploy läuft **über die VS-Code-Extension „SFTP" (liximomo)** via `.vscode/sftp.json` (`uploadOnSave` + Watcher `autoUpload`), `remotePath: httpdocs/0x4e.de/silbenwelt`. Direkter SFTP-Zugriff aus Agent-Sandboxes ist blockiert — Deploy macht das VS Code des Users.
+- Live: `https://0x4e.de/silbenwelt/`. Deploy läuft **über die VS-Code-Extension „SFTP" (Natizyskunk)** via `.vscode/sftp.json` (`uploadOnSave` + Watcher `autoUpload`), `remotePath: httpdocs/0x4e.de/silbenwelt`. Direkter SFTP-Zugriff aus Agent-Sandboxes ist blockiert — Deploy macht das VS Code des Users.
 - `ignore` in `sftp.json` braucht `**/`-Präfixe (`**/.git/**`, `**/.vscode/**`, `**/tools/**`), sonst matchen die Globs nicht und es landet alles auf dem Server. `autoDelete` ist an — remote-only Dateien (z. B. alte `woerter.json`) werden entfernt.
 - Nach dem Upload am Gerät **zweimal neu laden**, damit der neue Service Worker greift und den alten Cache verwirft.
 
