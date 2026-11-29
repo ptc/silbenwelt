@@ -13,7 +13,7 @@ offline-fähig, installierbar. Plain HTML/CSS/JS — **kein Build, kein Framewor
 | `1x1.html` | 1×1-Modul (gleicher Aufbau wie silben.html) |
 | `1plus1.html` | 1+1-Modul (Addition; Hilfe: zwei Züge mit je einem Waggon) |
 | `shared.js` | Gemeinsame Basis aller Module: Sprache, TTS (`sprich`), Zahlenwörter 1–100 (`zahlWort`), Sterne/Konfetti (`sternGewinnen`, `renderSterne`, `initSterneReset`), UI-Basis (`UI`) |
-| `spiele.js` | Spielauswahl: rendert die Leiste `#spiele` (unten, fest) auf den Spielseiten, Navigation + aktiv-Markierung am Dateinamen (`silben.html`/`1x1.html`/`1plus1.html`; auf `index.html` kein aktiv); in jede Spielseite nach `shared.js` einbinden und in `render()` `renderSpiele()` aufrufen |
+| `spiele.js` | Spielauswahl: rendert die Leiste `#spiele` (unten, fest) auf den Spielseiten — inkl. 🏠-Button zurück zur Startseite (`index.html`); Navigation + aktiv-Markierung am Dateinamen; in jede Spielseite nach `shared.js` einbinden und in `render()` `renderSpiele()` aufrufen |
 | `words.de.json` / `words.en.json` | Wortlisten, **kompakt: ein Wort pro Zeile**. Parität Pflicht: gleiche Emojis, gleiche Reihenfolge |
 | `manifest.webmanifest`, `icons/` | PWA-Metadaten und Icons |
 | `sw.js` | Service Worker, cache-first. ASSETS-Liste + Cache-Version (`silbenwelt-vN`) |

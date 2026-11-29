@@ -4,14 +4,15 @@
 "use strict";
 
 const SPIELE = [
+  { id: "home", href: "./index.html", label: "🏠" },
   { id: "silben", href: "./silben.html", label: "🧩" },
   { id: "1x1", href: "./1x1.html", label: "1×1" },
   { id: "1plus1", href: "./1plus1.html", label: "1+1" }
 ];
 
 const SPIELE_UI = {
-  de: { silben: "Silben" },
-  en: { silben: "Syllables" }
+  de: { home: "Start", silben: "Silben" },
+  en: { home: "Home", silben: "Syllables" }
 };
 
 function aktuellesSpiel() {
@@ -19,7 +20,7 @@ function aktuellesSpiel() {
   if (p === "silben.html") return "silben";
   if (p === "1x1.html") return "1x1";
   if (p === "1plus1.html") return "1plus1";
-  return null; // index.html = Startseite: kein Spiel aktiv
+  return "home"; // index.html = Startseite
 }
 
 // Baut die Spiel-Leiste neu auf (nach Rendern/Sprachwechsel aufrufen).
@@ -32,7 +33,7 @@ function renderSpiele() {
   for (const s of SPIELE) {
     const b = document.createElement("button");
     b.id = "spiel-" + s.id;
-    b.textContent = s.label + (s.id === "silben" ? " " + ui.silben : "");
+    b.textContent = s.label + (s.id === "silben" ? " " + ui.silben : s.id === "home" ? " " + ui.home : "");
     if (s.id === akt) {
       b.classList.add("aktiv"); // aktuelles Spiel: markiert, nicht klickbar
     } else {
